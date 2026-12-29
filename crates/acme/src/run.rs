@@ -95,7 +95,9 @@ impl Instruction<'_> {
 pub struct FileRequest<'a> {
     name: &'a str,
     is_library: bool,
+    is_source: bool,
     from: &'a str,
+    range: TextRange,
 }
 
 impl FileRequest<'_> {
@@ -109,6 +111,18 @@ impl FileRequest<'_> {
     #[must_use]
     pub fn is_library(&self) -> bool {
         self.is_library
+    }
+
+    /// Whether the file is part of the program, as with `!source`. The other files are data.
+    #[must_use]
+    pub fn is_source(&self) -> bool {
+        self.is_source
+    }
+
+    /// Returns the statement that asks, in the text of the file [`from`](Self::from).
+    #[must_use]
+    pub fn range(&self) -> TextRange {
+        self.range
     }
 
     /// Returns the name of the file that asks. ACME 0.97 does not look beside it, but only in
@@ -143,7 +157,35 @@ impl File {
 pub struct Location {
     file: Arc<str>,
     range: TextRange,
-    called_from: Option<Arc<Self>>,
+    macro_use: Option<Arc<MacroUse>>,
+}
+
+/// The use of a macro.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MacroUse {
+    name: String,
+    definition: Location,
+    location: Location,
+}
+
+impl MacroUse {
+    /// Returns the macro's name.
+    #[must_use]
+    pub fn name(&self) -> &str {
+        &self.name
+    }
+
+    /// Returns where the macro is made.
+    #[must_use]
+    pub fn definition(&self) -> &Location {
+        &self.definition
+    }
+
+    /// Returns where it is used. That can be in another macro.
+    #[must_use]
+    pub fn location(&self) -> &Location {
+        &self.location
+    }
 }
 
 impl Location {
@@ -165,7 +207,13 @@ impl Location {
     /// Returns the use of the macro, if the place is in one.
     #[must_use]
     pub fn called_from(&self) -> Option<&Self> {
-        self.called_from.as_deref()
+        self.macro_use().map(MacroUse::location)
+    }
+
+    /// Returns the use of the macro with its name, if the place is in one.
+    #[must_use]
+    pub fn macro_use(&self) -> Option<&MacroUse> {
+        self.macro_use.as_deref()
     }
 }
 
@@ -217,6 +265,7 @@ pub struct Chunk {
     address: u32,
     program_counter: i32,
     bytes: Vec<u8>,
+    instruction: Option<Instruction<'static>>,
     location: Location,
 }
 
@@ -239,10 +288,162 @@ impl Chunk {
         &self.bytes
     }
 
+    /// Returns the instruction, if the bytes are one.
+    #[must_use]
+    pub fn instruction(&self) -> Option<&Instruction<'static>> {
+        self.instruction.as_ref()
+    }
+
     /// Returns the statement that writes them.
     #[must_use]
     pub fn location(&self) -> &Location {
         &self.location
+    }
+}
+
+/// Memory that `!skip` leaves as it is.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Skip {
+    address: u32,
+    program_counter: i32,
+    size: u32,
+    location: Location,
+}
+
+impl Skip {
+    /// Returns where it starts in memory.
+    #[must_use]
+    pub fn address(&self) -> u32 {
+        self.address
+    }
+
+    /// Returns the address that the program sees.
+    #[must_use]
+    pub fn program_counter(&self) -> i32 {
+        self.program_counter
+    }
+
+    /// Returns how many bytes it skips.
+    #[must_use]
+    pub fn size(&self) -> u32 {
+        self.size
+    }
+
+    /// Returns the statement.
+    #[must_use]
+    pub fn location(&self) -> &Location {
+        &self.location
+    }
+}
+
+/// The part of a program that a name with a `.` or `@` belongs to.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Zone {
+    number: u32,
+    title: Option<Arc<str>>,
+}
+
+impl Zone {
+    /// Returns its number. The program starts in 0. Zones and uses of macros count together,
+    /// and the parts between labels, where a name with an `@` is, count on their own.
+    #[must_use]
+    pub fn number(&self) -> u32 {
+        self.number
+    }
+
+    /// Returns the title of the zone, the name of the macro, or the label before the `@`.
+    #[must_use]
+    pub fn title(&self) -> Option<&str> {
+        self.title.as_deref()
+    }
+}
+
+/// A label, or a symbol that gets its value from `=`.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Definition {
+    name: String,
+    zone: Option<Zone>,
+    value: Value,
+    address: Option<u32>,
+    location: Location,
+}
+
+impl Definition {
+    /// Returns the name, with its `.` or `@`.
+    #[must_use]
+    pub fn name(&self) -> &str {
+        &self.name
+    }
+
+    /// Returns where the name counts, if it starts with a `.` or `@`.
+    #[must_use]
+    pub fn zone(&self) -> Option<&Zone> {
+        self.zone.as_ref()
+    }
+
+    /// Returns the value.
+    #[must_use]
+    pub fn value(&self) -> &Value {
+        &self.value
+    }
+
+    /// Returns where a label is in memory. Inside `!pseudopc`, its value is another address.
+    /// A symbol that gets its value from `=` is nowhere.
+    #[must_use]
+    pub fn address(&self) -> Option<u32> {
+        self.address
+    }
+
+    /// Returns the label, or the `=` and what is around it.
+    #[must_use]
+    pub fn location(&self) -> &Location {
+        &self.location
+    }
+}
+
+/// Something that a program does, for [`Program::events`].
+#[derive(Debug, Clone, Copy, PartialEq)]
+#[non_exhaustive]
+pub enum Event<'p> {
+    /// It writes bytes.
+    Write(&'p Chunk),
+    /// It leaves out some memory.
+    Skip(&'p Skip),
+    /// It gives a name its value.
+    Define(&'p Definition),
+}
+
+/// The place of an [`Event`] in its own list.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum EventIndex {
+    Write(usize),
+    Skip(usize),
+    Define(usize),
+}
+
+/// Everything that the last pass does.
+#[derive(Debug, Clone, Default, PartialEq)]
+struct Record {
+    chunks: Vec<Chunk>,
+    skips: Vec<Skip>,
+    definitions: Vec<Definition>,
+    order: Vec<EventIndex>,
+}
+
+impl Record {
+    fn write(&mut self, chunk: Chunk) {
+        self.order.push(EventIndex::Write(self.chunks.len()));
+        self.chunks.push(chunk);
+    }
+
+    fn skip(&mut self, skip: Skip) {
+        self.order.push(EventIndex::Skip(self.skips.len()));
+        self.skips.push(skip);
+    }
+
+    fn define(&mut self, definition: Definition) {
+        self.order.push(EventIndex::Define(self.definitions.len()));
+        self.definitions.push(definition);
     }
 }
 
@@ -312,7 +513,7 @@ impl OutputFile {
 pub struct Program {
     is_accepted: bool,
     messages: Vec<Message>,
-    chunks: Vec<Chunk>,
+    record: Record,
     range: std::ops::Range<u32>,
     empty_byte: u8,
     symbols: Vec<Symbol>,
@@ -337,7 +538,40 @@ impl Program {
     /// an earlier one.
     #[must_use]
     pub fn chunks(&self) -> &[Chunk] {
-        &self.chunks
+        &self.record.chunks
+    }
+
+    /// Returns what the program does, in order: the bytes it writes, the memory it skips, and
+    /// the names it gives a value. A debugger or a listing needs them.
+    ///
+    /// Labels of `+` or `-` are not here, and nor is what can change, such as a symbol of
+    /// `!set`. A name that gets the same value twice is here once.
+    ///
+    /// ```
+    /// # use lang198x_acme::run::{File, FileRequest, Host, Instruction, Runner};
+    /// # struct Nothing;
+    /// # impl Host for Nothing {
+    /// #     fn opcode(&mut self, _: &Instruction) -> Option<Vec<u8>> { None }
+    /// #     fn read(&mut self, _: &FileRequest) -> Option<File> { None }
+    /// # }
+    /// use lang198x_acme::Profile;
+    /// use lang198x_acme::run::Event;
+    ///
+    /// let source = b"*= $c000\n!byte 1\nspace !skip 4\n";
+    /// let program = Runner::new(Profile::ACME_0_97).run("main.a", source, &mut Nothing);
+    /// let label = program.events().find_map(|event| match event {
+    ///     Event::Define(one) => Some((one.name(), one.address())),
+    ///     _ => None,
+    /// });
+    /// assert_eq!(label, Some(("space", Some(0xc001))));
+    /// ```
+    pub fn events(&self) -> impl Iterator<Item = Event<'_>> {
+        let record = &self.record;
+        record.order.iter().map(|&index| match index {
+            EventIndex::Write(at) => Event::Write(&record.chunks[at]),
+            EventIndex::Skip(at) => Event::Skip(&record.skips[at]),
+            EventIndex::Define(at) => Event::Define(&record.definitions[at]),
+        })
     }
 
     /// Returns the addresses that go into the file. The end is not one of them.
@@ -356,7 +590,7 @@ impl Program {
     #[must_use]
     pub fn bytes(&self) -> (u32, Vec<u8>) {
         let mut memory = vec![self.empty_byte; self.range.len()];
-        for chunk in &self.chunks {
+        for chunk in &self.record.chunks {
             for (address, &byte) in (chunk.address..).zip(&chunk.bytes) {
                 let place = address.checked_sub(self.range.start);
                 if let Some(cell) = place.and_then(|at| memory.get_mut(at as usize)) {

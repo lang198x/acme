@@ -11,7 +11,8 @@ use super::output::{Output, Trouble};
 use super::source::{Source, Spliced, has_splice};
 use super::symbols::{Change, NotSet, SymbolId, Symbols, address, offset};
 use super::{
-    File, FileRequest, Host, Location, Message, OutputFile, Program, Runner, Severity, Symbol,
+    Definition, File, FileRequest, Host, Instruction, Location, MacroUse, Message, OutputFile,
+    Program, Record, Runner, Severity, Symbol,
 };
 use crate::ast::{
     Assignment, Block, Branch, Do, Expr, For, If, Item, Label, MacroCall, MacroDefinition, Name,
@@ -97,7 +98,8 @@ enum Pass {
 /// A message, and its place in a file.
 type Said = (Severity, String, Option<(Arc<str>, usize)>);
 
-type FileKey = (String, bool, Arc<str>);
+/// The name, whether it is in the library, whether it is source, and what asks for it.
+type FileKey = (String, bool, bool, Arc<str>);
 
 pub(super) struct Machine<'h> {
     pub(super) host: &'h mut dyn Host,
@@ -123,7 +125,7 @@ pub(super) struct Machine<'h> {
     has_errors: bool,
     messages: Vec<Message>,
     said: HashSet<Said>,
-    called_from: Option<Arc<Location>>,
+    macro_use: Option<Arc<MacroUse>>,
     macro_depth: usize,
     file_depth: usize,
     depth: usize,
@@ -158,7 +160,7 @@ pub(super) fn run(runner: &Runner, name: &str, source: &[u8], host: &mut dyn Hos
         has_errors: false,
         messages: Vec::new(),
         said: HashSet::new(),
-        called_from: None,
+        macro_use: None,
         macro_depth: 0,
         file_depth: 0,
         depth: 0,
@@ -171,10 +173,10 @@ pub(super) fn run(runner: &Runner, name: &str, source: &[u8], host: &mut dyn Hos
     let is_accepted = machine.all_passes(name, source).is_ok() && !machine.has_errors;
     let range = machine.output.file_range();
     let size = |at: i64| u32::try_from(at).unwrap_or(0);
-    let chunks = if is_accepted {
-        std::mem::take(&mut machine.output.chunks)
+    let record = if is_accepted {
+        std::mem::take(&mut machine.output.record)
     } else {
-        Vec::new()
+        Record::default()
     };
     Program {
         is_accepted,
@@ -184,7 +186,7 @@ pub(super) fn run(runner: &Runner, name: &str, source: &[u8], host: &mut dyn Hos
         } else {
             0..0
         },
-        chunks,
+        record,
         empty_byte: machine.empty_byte.unwrap_or(0),
         symbols: machine
             .symbols
@@ -311,7 +313,7 @@ impl Machine<'_> {
         Location {
             file: Arc::clone(&source.file),
             range: source.range_in_file(range),
-            called_from: self.called_from.clone(),
+            macro_use: self.macro_use.clone(),
         }
     }
 
@@ -497,10 +499,12 @@ impl Machine<'_> {
     pub(super) fn find_file(
         &mut self,
         source: &Source,
+        range: TextRange,
         name: String,
         is_library: bool,
+        is_source: bool,
     ) -> Option<Rc<File>> {
-        let key = (name, is_library, Arc::clone(&source.file));
+        let key = (name, is_library, is_source, Arc::clone(&source.file));
         if let Some(found) = self.files.get(&key) {
             return found.clone();
         }
@@ -509,7 +513,9 @@ impl Machine<'_> {
             .read(&FileRequest {
                 name: &key.0,
                 is_library,
+                is_source,
                 from: &source.file,
+                range: source.range_in_file(range),
             })
             .map(Rc::new);
         self.files.insert(key, found.clone());
@@ -898,6 +904,32 @@ impl Machine<'_> {
         self.not_set(source, range, result);
     }
 
+    /// Keeps a name that has its value for good, the first time that the last pass has it.
+    fn define(
+        &mut self,
+        source: &Source,
+        range: TextRange,
+        name: &str,
+        id: SymbolId,
+        address: Option<u32>,
+        is_new: bool,
+    ) {
+        if !is_new || !self.output.is_kept {
+            return;
+        }
+        let Some(value) = self.symbols.value(id).cloned() else {
+            return;
+        };
+        let definition = Definition {
+            name: name.to_owned(),
+            zone: self.symbols.zone(name),
+            value,
+            address,
+            location: self.location(source, range),
+        };
+        self.output.record.define(definition);
+    }
+
     fn set_size(&mut self, source: &Source, range: TextRange, id: SymbolId, size: Option<u8>) {
         if let Some(size) = size {
             let result = self.symbols.set_size(id, size);
@@ -953,10 +985,15 @@ impl Machine<'_> {
             }
             _ => (self.symbols.find(name.text()), Change::Nothing),
         };
+        let is_new = !self.symbols.is_set_in_pass(id);
         self.set(source, range, id, value.into(), change);
         self.set_size(source, range, id, label.size());
+        if !name.text().starts_with(['+', '-']) {
+            let address = self.output.real_address();
+            self.define(source, range, name.text(), id, address, is_new);
+        }
         if self.symbols.is_global(name.text()) {
-            self.symbols.start_cheap();
+            self.symbols.start_cheap(name.text());
         }
         Ok(())
     }
@@ -981,8 +1018,10 @@ impl Machine<'_> {
         {
             *number = number.as_address();
         }
+        let is_new = change == Change::Nothing && !self.symbols.is_set_in_pass(id);
         self.set(source, range, id, value, change);
         self.set_size(source, range, id, assignment.size());
+        self.define(source, range, &name, id, None, is_new);
         Ok(())
     }
 
@@ -1306,7 +1345,7 @@ impl Machine<'_> {
             Argument::Symbol(_) => '~',
             Argument::Value(_) => ',',
         });
-        let key = self.macro_key(name, kinds);
+        let key = self.macro_key(name.clone(), kinds);
         let Some(found) = self.macros.get(&key).cloned() else {
             let text = "There is no macro with this name and these values before here";
             self.invalid(source, range, text);
@@ -1316,8 +1355,8 @@ impl Machine<'_> {
             return Ok(());
         };
         let section = self.symbols.section;
-        self.symbols.start_zone();
-        self.symbols.start_cheap();
+        self.symbols.start_zone(Some(&name));
+        self.symbols.start_cheap(&name);
         for (parameter, argument) in found.definition.parameters().zip(arguments) {
             let range = parameter.text_range();
             match argument {
@@ -1338,12 +1377,20 @@ impl Machine<'_> {
                 }
             }
         }
-        let here = Arc::new(self.location(source, range));
-        let called_from = self.called_from.replace(here);
+        let here = MacroUse {
+            name,
+            definition: Location {
+                file: Arc::clone(&found.source.file),
+                range: found.source.range_in_file(range_of(&found.definition)),
+                macro_use: None,
+            },
+            location: self.location(source, range),
+        };
+        let macro_use = self.macro_use.replace(Arc::new(here));
         self.macro_depth += 1;
         let done = self.copied_block(&found.source, &block);
         self.macro_depth -= 1;
-        self.called_from = called_from;
+        self.macro_use = macro_use;
         done?;
         if self.exit == Some(Exit::Return) {
             self.exit = None;
@@ -1355,10 +1402,21 @@ impl Machine<'_> {
     // For the other parts of the machine.
 
     pub(super) fn write(&mut self, source: &Source, range: TextRange, bytes: &[u8]) -> Step {
+        self.write_instruction(source, range, bytes, None)
+    }
+
+    pub(super) fn write_instruction(
+        &mut self,
+        source: &Source,
+        range: TextRange,
+        bytes: &[u8],
+        instruction: Option<Instruction<'static>>,
+    ) -> Step {
         self.work(bytes.len())?;
         let location = self.location(source, range);
         let mut troubles = Vec::new();
-        self.output.write(bytes, &location, &mut troubles);
+        self.output
+            .write(bytes, instruction, &location, &mut troubles);
         self.troubles(source, range, troubles)
     }
 

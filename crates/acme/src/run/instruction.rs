@@ -278,7 +278,7 @@ impl Machine<'_> {
             return Ok(());
         };
         bytes.extend(operand);
-        self.write(source, range, &bytes)
+        self.write_instruction(source, range, &bytes, Some(instruction))
     }
 }
 
