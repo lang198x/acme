@@ -1,0 +1,912 @@
+accepted	!byte sin(1)*100
+accepted	!byte int(3.7)
+accepted	x = 1.5 / !byte int(x*2)
+accepted	!byte len("abc")
+accepted	l = [1,2,3] / !byte len(l), l[1]
+accepted	!byte [1,2,3]
+accepted	!byte is_number(5)
+accepted	!byte is_list([1]), is_string("a")
+accepted	!byte addr(5)
+accepted	!byte arctan(1)*50
+accepted	s = "abc" / !text s
+accepted	s = "abc" / !byte s[0]
+accepted	!byte "abc"[1]
+accepted	!byte -"ab"[-1]
+accepted	!text "a\nb"
+accepted	!text "a", 13, "b"
+accepted	!byte 'a'
+accepted	!byte '\n'
+accepted	!byte 1 = 1, 1 != 2, 1 < 2
+refused	!byte 5 DIV 2, 5 MOD 3, 7 / 2	Syntax error.
+refused	!byte 7.0 / 2	Syntax error.
+accepted	!byte 3 LSL 2, 16 LSR 2, -4 ASR 1
+accepted	!byte 1 << 3, 16 >> 1, 16 >>> 1
+accepted	!byte NOT 1, !1
+accepted	!word 5 XOR 3, 5 OR 2, 5 AND 4, 5 EOR 1
+accepted	!byte %1010, %..##, &17
+accepted	!byte 0x12, 0b11
+refused	!byte $ff_ff	Unknown operator.
+accepted	x = 5 // comment / !byte x
+accepted	@cheap / jmp @cheap
+accepted	a1 / @c nop / a2 / @c jmp @c
+accepted	.l nop / jmp .l
+accepted	- nop / jmp -
+accepted	jmp + / + nop
+refused	jmp +x / +x nop	Unknown operator.
+accepted	!macro m a, b { lda #a / ldx #b } / +m 1, 2
+accepted	!macro m ~a { a = 5 } / +m ~q / !byte q
+accepted	!macro m a { !byte a } / !macro m a, b { !byte b } / +m 1 / +m 1,2
+accepted	!if 1 { nop } else { rts }
+accepted	!if 0 { nop } else if 1 { rts } else { brk }
+accepted	!if 0 { nop } else { rts }
+later	!if fwd { nop } / fwd = 1	Symbol not defined (fwd).
+later	!ifdef fwd { nop } / fwd = 1	Output buffer overrun.
+strict	!if 0 { @#$ rubbish } / nop
+accepted	!ifdef x { !byte 1 } else ifdef y { !byte 2 } else { !byte 3 }
+accepted	!for i, 1, 3 { !byte i }
+accepted	!for i in [4,5] { !byte i }
+accepted	!for i in "ab" { !byte i }
+accepted	!set i = 0 / !do while i < 3 { !byte i / !set i = i + 1 }
+accepted	!set i = 0 / !while i < 3 { !byte i / !set i = i + 1 }
+accepted	!set i = 0 / !do { !byte i / !set i = i + 1 } until i = 3
+accepted	!zone foo { .a nop / jmp .a }
+accepted	!zone / .a nop / !zone / .a nop / jmp .a
+accepted	lda+2 $12
+later	lda+1 $1234	Number does not fit in 8 bits.
+accepted	lda $0012
+accepted	lda fwd / fwd = $12
+accepted	x = $12 / lda x
+accepted	!addr v = $d020 / sta v
+accepted	!address { v = $d020 / w = $d021 } / sta w
+accepted	!pseudopc $c000 { l jmp l }
+accepted	!pseudopc $c000 { l nop / !word &l }
+accepted	!xor $ff { !byte 1,2 }
+accepted	!cpu 6510 / lax ($12),y
+refused	!cpu 6510 / lax #$12	CPU does not support this addressing mode for this mnemonic.
+accepted	!cpu 65c02 / bra * / stz $12
+accepted	!cpu 65816 / !al / lda #$1234
+accepted	!cpu 65816 / !al { lda #$1234 } / lda #$12
+accepted	!cpu 65816 / !rl / ldx #$1234
+accepted	!cpu 65816 { lda [$12] } / nop
+refused	!cpu nonsense	Unknown processor.
+accepted	!cpu 65816 / mvp 1,2
+accepted	!align 255, 0 / nop
+accepted	!align 255, 0, 5 / nop
+accepted	!skip 3 / nop
+accepted	!fill 3, $ea
+accepted	!fill 3
+accepted	!hex 01 02 0304
+accepted	!h 0102
+accepted	!le16 1,2 / !be24 $123456
+accepted	!24 $123456 / !32 1
+accepted	!pet "Hello" / !scr "Hello" / !raw "Hello"
+accepted	!ct pet / !text "Hello"
+accepted	!ct scr { !text "Hello" } / !text "Hello"
+accepted	!warn "hi" / nop
+later	!error "hi"	!error: hi
+later	!serious "hi"	!serious: hi
+accepted	!info "hi" / nop
+later	!debug "hi", 5 / nop	String length is not 1.
+accepted	!eof / rubbish (
+accepted	!nowarn { lda fwd } / fwd = $12
+accepted	* = $1100 / nop
+accepted	* = $1100, overlay / nop
+refused	* = $1100, name "x" / nop	Unknown "*=" segment modifier.
+accepted	!initmem $ea / !skip 2 / nop
+refused	lda ($12),y / lda ($12,x) / lda ($1234)	CPU does not support this addressing mode for this mnemonic.
+accepted	jmp ($1234)
+later	asl / asl a / lsr	Symbol not defined (a).
+accepted	asl a1 / a1 = 5
+later	bne * + 200	Target out of range (198; 71 too far).
+accepted	bne * - 2
+later	lda #256	Number does not fit in 8 bits.
+accepted	lda #-128
+later	!byte 256	Number does not fit in 8 bits.
+later	!byte -129	Number does not fit in 8 bits.
+later	!word 65536	Number does not fit in 16 bits.
+later	!word -32769	Number does not fit in 16 bits.
+later	x = 1 / x = 2	Symbol already defined.
+accepted	x = 1 / x = 1
+later	l nop / l nop	Symbol already defined.
+accepted	!set x = 1 / !set x = 2 / !byte x
+accepted	nop : nop
+accepted	l: nop
+refused	l: = 5	Syntax error.
+accepted	nop ; c / rts
+accepted	 !byte 1 ,2 , 3 
+refused	!byte 1,	No value given.
+refused	!byte	No value given.
+refused	lda	CPU does not support this addressing mode for this mnemonic.
+refused	lda #	No value given.
+refused	foo bar	Unknown mnemonic
+accepted	NOP / Lda #1
+later	X = 1 / !byte x	Symbol not defined (x).
+accepted	!BYTE 1
+later	!byte 2^3, 2^3^2, -2^2	Number does not fit in 8 bits.
+accepted	!byte <$1234, >$1234, ^$123456
+accepted	!byte <$1234+1
+accepted	!byte (1+2)*3
+later	!byte *	Number does not fit in 8 bits.
+refused	!byte 1+	Syntax error.
+later	!byte 1/0	Division by zero.
+accepted	!byte fwd-fwd2 / fwd = 5 / fwd2 = 3
+later	!fill fwd / fwd = 3	Symbol not defined (fwd).
+later	!align fwd,0 / fwd = 3	Symbol not defined (fwd).
+accepted	x = y+1 / y = 2 / !byte x
+later	!byte undefd	Symbol not defined (undefd).
+accepted	l1 !byte l2-l1 / l2
+later	!source "nofile"	Cannot open input file "nofile".
+later	!bin "nofile"	Cannot open input file "nofile".
+accepted	!to "o.prg", cbm / nop
+accepted	!sl "o.sym" / nop
+accepted	!symbollist "o.sym" / nop
+refused	!zn a / !sz b	"!subzone {}" is obsolete; use "!zone {}" instead.
+refused	!subzone x { nop }	"!subzone {}" is obsolete; use "!zone {}" instead.
+refused	!basic / nop	Unknown pseudo opcode.
+refused	!basic 10, "hi", x / x nop	Unknown pseudo opcode.
+refused	!scope { .a nop }	Unknown pseudo opcode.
+refused	!enum	Unknown pseudo opcode.
+refused	!struct	Unknown pseudo opcode.
+refused	!pdb	Unknown pseudo opcode.
+refused	!undefd	Unknown pseudo opcode.
+accepted	!byte 1 < 2 & 3
+accepted	!byte 6 & 3 | 8
+accepted	!byte 1 | 2 XOR 3
+accepted	!byte 1 = 1 = 1
+accepted	!byte 10 % 3
+accepted	!byte 2 * 3 % 4
+refused	!byte -3 / 2, -3 % 2	Syntax error.
+accepted	!byte 3 - -2
+accepted	!byte !0 & $f
+refused	!word float(5) / 2	Syntax error.
+accepted	!byte .5 * 4
+refused	!byte 1e1	Unknown operator.
+later	!byte "ab"	There's more than one character.
+accepted	!word "a"
+later	!text "ab" + 1	Operation not supported: Cannot apply "addition" to "string" and "number".
+later	!byte "a" + 1	Operation not supported: Cannot apply "addition" to "string" and "number".
+accepted	!scrxor $80, "ab"
+accepted	lda x / x = $12
+accepted	x = y / y = z / z = 5 / !byte x
+later	!if x < 5 { nop } / x = 3	Symbol not defined (x).
+later	!fill l2-l1 / l1 nop / l2 nop	Symbol not defined (l2).
+accepted	!if * < $1010 { nop }
+accepted	!macro m { nop } / !if 0 { +m } / +m
+later	+m / !macro m { nop }	Macro not defined (or wrong signature).
+accepted	!macro f n { !if n > 0 { !byte n / +f n-1 } } / +f 3
+accepted	!for i, 1, 2 { !for j, 1, 2 { !byte i*j } }
+accepted	!for i, 1, 5 { !if i = 3 { !break } / !byte i }
+accepted	!for i, 1, 5 { !if i = 3 { !continue } / !byte i }
+accepted	!macro m { nop / !return / rts } / +m
+accepted	!byte len([1,[2,3]])
+accepted	!byte [1,2]+[3]
+accepted	!text "a" + "b"
+accepted	!text dec(12), hex(255)
+accepted	!byte "a" = "a"
+accepted	!byte $1ff & $ff
+accepted	!word 3.9
+accepted	!byte 2.5 + 2.5
+accepted	!byte int(-1.5)
+refused	!byte 7 DIV 2, 7.5 / 2.5	Syntax error.
+later	lda+1 l / l nop	Number does not fit in 8 bits.
+accepted	lda #'a'
+refused	!byte 'ab'	There's more than one character.
+refused	!pet 'a' / !text 'ab'	There's more than one character.
+accepted	!byte "\x41"
+accepted	!byte '\\', "\"", '\''
+accepted	beq l / l nop
+accepted	!byte .a / .a = 5
+later	!zone a / .x = 1 / !zone b / !byte .x	Symbol not defined (.x).
+accepted	-- nop / - nop / bne - / bne --
+refused	!byte 08, 1e, 0	Unknown operator.
+refused	!byte 1 2	Expected end-of-statement, found '2' instead.
+refused	lda #1 nop	Unknown operator.
+refused	a==5	No value given.
+refused	a=	No value given.
+accepted	a =5
+accepted	a+1=5
+accepted	a+1 = 5
+accepted	a+2
+refused	a+4	Illegal postfix.
+refused	a+ 1	Illegal postfix.
+refused	a+	Illegal postfix.
+accepted	 a
+accepted	.a
+accepted	.a=1 / lda .a
+refused	.	No string given.
+refused	@	No string given.
+accepted	@a
+accepted	.1
+accepted	.1 = 5
+accepted	.1 / lda .1
+refused	.1a / lda .1a	Unknown operator.
+refused	1a	Syntax error.
+accepted	é = 1 / !byte é
+accepted	_ = 1
+accepted	_1 nop
+accepted	-
+accepted	--
+accepted	---- nop
+refused	- - nop	Unknown mnemonic
+refused	+ + nop	Unknown mnemonic
+accepted	+ nop
+accepted	++ nop
+accepted	- nop / bne -
+refused	nop -	Expected end-of-statement, found '-' instead.
+refused	nop +	Expected end-of-statement, found '+' instead.
+accepted	nop / bne + / + nop
+later	+m	Macro not defined (or wrong signature).
+refused	+1	No string given.
+later	+.m	Macro not defined (or wrong signature).
+refused	+ m	Unknown mnemonic
+later	+@m	Macro not defined (or wrong signature).
+refused	+m 1,,2	No value given.
+accepted	!macro m {} / +m
+accepted	!macro m{} / +m
+refused	!macro m { } / +m,	No value given.
+later	!macro m { / nop / } / +m 1	Macro not defined (or wrong signature).
+accepted	!macro .m { nop } / +.m
+accepted	!macro @m { nop } / +@m
+accepted	!macro m a { !byte a } / +m 5
+refused	!macro m a, { !byte a } / +m 5	No string given.
+refused	!macro m a b { !byte a }	Expected '{' character.
+accepted	!macro m .a, .b { !byte .a } / +m 5 ,6
+accepted	!macro m ~.a { .a = 5 } / +m ~z
+accepted	!macro m ~.a { .a = 5 } / +m ~ z
+refused	!macro m ~ .a { .a = 5 } / +m ~z	No string given.
+later	!macro m ~a { a = 5 } / +m z	Macro not defined (or wrong signature).
+refused	!macro {}	No string given.
+refused	!macro m	No string given.
+refused	!macro m (a) {}	No string given.
+refused	!macro 1 {}	No string given.
+refused	!macro m { nop	Expected '}', found EOF instead.
+refused	!macro m { nop } nop	Expected end-of-statement, found 'n' instead.
+accepted	!macro m { nop } : nop
+refused	!macro m a+1 { }	Expected '{' character.
+accepted	*=$2000
+accepted	* = $2000
+refused	*	Syntax error.
+refused	* $2000	Syntax error.
+refused	*=	No value given.
+accepted	*=$2000,overlay
+accepted	*=$2000 , overlay , invisible
+refused	*=$2000,foo	Unknown "*=" segment modifier.
+refused	*=$2000,	No string given.
+accepted	*=$2000,OUTFILESTART
+accepted	*=*+5
+refused	*=$2000 nop	Unknown operator.
+accepted	a *=$2000
+accepted	lda#1
+accepted	lda #1
+accepted	lda # 1
+refused	lda #1,x	Expected end-of-statement, found ',' instead.
+refused	lda #1 2	Expected end-of-statement, found '2' instead.
+accepted	lda $12
+accepted	lda $12,x
+accepted	lda $12 , x
+accepted	lda $12,X
+accepted	lda $12,y
+refused	lda $12,z	CPU does not support this addressing mode for this mnemonic.
+refused	lda $12,s	CPU does not support this addressing mode for this mnemonic.
+refused	lda $12,sp	CPU does not support this addressing mode for this mnemonic.
+refused	lda $12,	Expected index register after comma.
+refused	lda $12,q	Expected index register after comma.
+refused	lda $12,xx	Expected end-of-statement, found 'x' instead.
+refused	lda ($12)	CPU does not support this addressing mode for this mnemonic.
+accepted	lda ($12,x)
+refused	lda ($12,y)	CPU does not support this addressing mode for this mnemonic.
+refused	lda ($12),x	CPU does not support this addressing mode for this mnemonic.
+accepted	lda ($12),y
+accepted	lda ($12) , y
+refused	lda ($12,x	Syntax error.
+refused	lda ($12,x),y	CPU does not support this addressing mode for this mnemonic.
+refused	lda ($12	Syntax error.
+refused	lda (($12,x)	Too many '('.
+refused	lda (($12),y	Syntax error.
+refused	lda 5+($12,x)	CPU does not support this addressing mode for this mnemonic.
+refused	lda (5)+($12,x)	CPU does not support this addressing mode for this mnemonic.
+accepted	lda ($12)+1,y
+accepted	lda ($12)+1
+accepted	lda (($12)),y
+accepted	lda -($12),y
+refused	lda [$12]	CPU does not support this addressing mode for this mnemonic.
+refused	lda [$12],y	CPU does not support this addressing mode for this mnemonic.
+refused	lda [$12],x	CPU does not support this addressing mode for this mnemonic.
+refused	lda [$12	Syntax error.
+accepted	lda+1 $12
+refused	lda+3 $12	CPU does not support this postfix for this mnemonic.
+refused	lda+4 $12	Illegal postfix.
+refused	lda +1 $12	Expected end-of-statement, found '1' instead.
+accepted	lda+1$12
+accepted	lda+12
+refused	lda+ $12	Illegal postfix.
+accepted	asl
+accepted	asl+1
+accepted	asl+2
+accepted	asl+3
+accepted	asl $12
+later	asl a	Symbol not defined (a).
+accepted	a=5 / asl a
+refused	nop 1	Expected end-of-statement, found '1' instead.
+refused	nop+1	Expected end-of-statement, found '+' instead.
+accepted	nop:
+refused	brk #1	Expected end-of-statement, found '#' instead.
+refused	rts 5	Expected end-of-statement, found '5' instead.
+accepted	bne *
+refused	bne+1 *	Expected end-of-statement, found '1' instead.
+accepted	bne (*)
+refused	bne ((*)	Too many '('.
+refused	bne	No value given.
+refused	bne #5	No value given.
+refused	bne *,x	Expected end-of-statement, found ',' instead.
+accepted	bne * + 2
+accepted	jmp $1234
+refused	jmp ($1234,x)	CPU does not support this addressing mode for this mnemonic.
+refused	jmp ($1234),y	CPU does not support this addressing mode for this mnemonic.
+refused	jmp [$1234]	CPU does not support this addressing mode for this mnemonic.
+refused	jmp #1	CPU does not support this addressing mode for this mnemonic.
+refused	jsr ($1234)	CPU does not support this addressing mode for this mnemonic.
+refused	sta #1	CPU does not support this addressing mode for this mnemonic.
+refused	stx $12,x	CPU does not support this addressing mode for this mnemonic.
+accepted	stx $12,y
+refused	ldx $12,x	CPU does not support this addressing mode for this mnemonic.
+refused	inc	CPU does not support this addressing mode for this mnemonic.
+refused	dec	CPU does not support this addressing mode for this mnemonic.
+refused	lax $12	Syntax error.
+refused	!cpu 6510 / lax #1	CPU does not support this addressing mode for this mnemonic.
+accepted	!cpu 6510 / lxa #1
+accepted	!cpu 6510 / slo ($12),y
+accepted	!cpu 6510 / jam
+accepted	!cpu 6510 / nop #1
+accepted	!cpu 6510 / nop $12
+accepted	!cpu 6510 / anc #1
+accepted	!cpu 6510 / phx
+accepted	!cpu 65c02 / phx
+accepted	!cpu 65c02 / dec
+accepted	!cpu 65c02 / inc
+accepted	!cpu 65c02 / lda ($12)
+accepted	!cpu 65c02 / jmp ($1234,x)
+refused	!cpu 65c02 / bbr0 $12,*	Syntax error.
+accepted	!cpu r65c02 / bbr0 $12,*
+accepted	!cpu r65c02 / bbr0 $12 , *
+refused	!cpu r65c02 / bbr0 $12	Syntax error.
+refused	!cpu r65c02 / bbr0 $12,*,x	Expected end-of-statement, found ',' instead.
+accepted	!cpu r65c02 / rmb0 $12
+refused	!cpu r65c02 / rmb0 $12,x	Expected end-of-statement, found ',' instead.
+refused	!cpu r65c02 / rmb0	No value given.
+accepted	!cpu w65c02 / stp / wai
+accepted	!cpu 65816 / mvn 1,2
+accepted	!cpu 65816 / mvn #1,#2
+refused	!cpu 65816 / mvn #1,2	Syntax error.
+refused	!cpu 65816 / mvn 1	Syntax error.
+refused	!cpu 65816 / mvn 1,2,3	Expected end-of-statement, found ',' instead.
+accepted	!cpu 65816 / lda ($12,s),y
+accepted	!cpu 65816 / lda ($12,sp),y
+refused	!cpu 65816 / lda ($12,s)	CPU does not support this addressing mode for this mnemonic.
+accepted	!cpu 65816 / lda [$12]
+accepted	!cpu 65816 / lda [$12],y
+refused	!cpu 65816 / lda [$12],z	CPU does not support this addressing mode for this mnemonic.
+accepted	!cpu 65816 / lda [ $12 ] , y
+accepted	!cpu 65816 / lda+3 $12
+accepted	!cpu 65816 / jmp [$1234]
+accepted	!cpu 65816 / jml $123456
+accepted	!cpu 65816 / pea $1234
+accepted	!cpu 65816 / pei ($12)
+accepted	!cpu 65816 / per *
+accepted	!cpu 65816 / rep #$30
+refused	!cpu 65816 / bbr0 $12,*	Syntax error.
+refused	!cpu 65816 / lda [1,2]	Syntax error.
+refused	!cpu m65 / nop	The chosen CPU uses opcode 0xea as a prefix code, do not use this mnemonic!
+accepted	!cpu m65 / ldq $12
+refused	!cpu m65 / ldq [$12]	CPU does not support this addressing mode for this mnemonic.
+accepted	!cpu m65 / lda [$12],z
+accepted	!cpu m65 / neg:neg
+accepted	!cpu m65 / asrq
+accepted	!cpu m65 / lbra *
+accepted	!cpu 4502 / map / eom
+accepted	!cpu 65ce02 / aug
+accepted	!cpu 65ce02 / phw #$1234
+accepted	!cpu 65ce02 / inw $12
+refused	!cpu 65ce02 / inw	No value given.
+accepted	!cpu c64dtv2 / sac #1
+refused	!cpu c64dtv2 / anc #1	Syntax error.
+refused	!cpu foo	Unknown processor.
+refused	!cpu	No string given.
+accepted	!cpu 65C02 / phx
+accepted	!cpu 65c02 {phx} / phx
+refused	!cpu 65c02 { phx / } / phx 5	Syntax error.
+refused	!cpu 65c02 nop	Expected end-of-statement, found 'n' instead.
+refused	!cpu "65c02"	No string given.
+refused	!cpu 65c02 { bra *	Expected '}', found EOF instead.
+accepted	foo lda #1
+accepted	foo: bar: nop
+refused	foo foo2 nop	Unknown mnemonic
+refused	bra *	Syntax error.
+refused	bra loop	Unknown mnemonic
+accepted	phx lda #1
+accepted	phx = 5
+accepted	phx !byte 1
+accepted	phx
+refused	phx -	Unknown mnemonic
+refused	phx + / + nop	Unknown mnemonic
+accepted	phx *=5
+refused	phx #1	Syntax error.
+accepted	a !byte 1
+refused	!byte ,1	No value given.
+accepted	!byte 1;2
+accepted	!byte 1//2
+accepted	!byte 1/2
+refused	!byte 1 / 2	Syntax error.
+accepted	!byte 1:!byte 2
+refused	!byte 1 !byte 2	Syntax error.
+refused	! byte 1	No string given.
+refused	!	No string given.
+refused	!foo	Unknown pseudo opcode.
+refused	!byte1	Unknown pseudo opcode.
+accepted	!byte(1)
+refused	!byte#1	No value given.
+refused	!=5	No string given.
+accepted	!08 1
+accepted	!8 1
+accepted	!16 1
+refused	!64 1	Unknown pseudo opcode.
+refused	!byte "a	Quotes still open at end of line.
+refused	!byte 'a	Quotes still open at end of line.
+refused	!byte ''	No string given.
+accepted	!byte ""
+accepted	!byte '\''
+refused	!byte '\q'	Unsupported backslash sequence.
+refused	!byte "\q"	Unsupported backslash sequence.
+refused	!byte "\x4"	Expected two hex digits after \x sequence.
+accepted	!byte '\x41'
+refused	!byte '\xzz'	Invalid hex digit after \x, expected 0-9/a-f.
+refused	!byte '\x4g'	Invalid hex digit after \x, expected 0-9/a-f.
+refused	!byte "\"	Quotes still open at end of line.
+accepted	!text "abc\\"
+accepted	!text "a:b"
+accepted	!text "a;b"
+accepted	!text "a//b"
+accepted	!text "a}b"
+refused	!text 'a' 'b'	Expected end-of-statement, found "'" instead.
+refused	!byte (1	Too many '('.
+refused	!byte 1)	Expected end-of-statement, found ')' instead.
+refused	!byte ((1)	Too many '('.
+refused	!byte ()	Syntax error.
+refused	!byte (1,2)	Too many '('.
+refused	!byte [1	Unterminated list.
+refused	!byte [1,2	Unterminated list.
+refused	!text [65,66][	Syntax error.
+refused	!text [65,66][]	Syntax error.
+refused	!text [65,66][0	Unterminated index spec.
+accepted	!byte [65,66][0]
+accepted	!byte [65,66] [0]
+accepted	!byte [[65],66][0][0]
+accepted	!byte len([])
+accepted	!byte len([ ])
+refused	!byte len([1,])	Syntax error.
+refused	!byte len([,1])	Syntax error.
+refused	!byte [1 2]	Unterminated list.
+refused	!byte +1	Expected end-of-statement, found '1' instead.
+refused	!byte *5	Number does not fit in 8 bits.
+refused	!byte 1**2	Number does not fit in 8 bits.
+accepted	!byte 2^3
+accepted	!byte 2 ^ 3
+accepted	!byte 1<2
+accepted	!byte 1< 2
+refused	!byte 1 < = 2	Syntax error.
+refused	!byte 1 = = 2	Syntax error.
+accepted	!byte 1==1
+refused	!byte 1===1	Syntax error.
+accepted	!byte 1=!1
+refused	!byte 1!1	Syntax error.
+accepted	!byte 1!=1
+refused	!byte 1! =1	Syntax error.
+accepted	!byte 1<>1
+accepted	!byte 1><1
+accepted	!byte 1=>1
+accepted	!byte 1=<1
+accepted	!byte 1>=1
+accepted	!byte 1<=1
+accepted	!byte 1<<<1
+accepted	!byte 1<<1
+accepted	!byte 1>>>>1
+accepted	!byte 1>>>1
+accepted	!byte 1 > >1
+accepted	!byte <1
+accepted	!byte <<1
+accepted	!byte <>1
+accepted	!byte ><1
+accepted	!byte >>>1
+accepted	!byte ^1
+accepted	!byte ^^1
+accepted	!byte 1^^1
+accepted	!byte 1^<2
+later	!byte 2^-1	Exponent is negative.
+accepted	!byte 2*-1
+accepted	!byte 2*<$1234+1
+accepted	!byte !1
+accepted	!byte !!1
+accepted	!byte ! 1
+accepted	!byte not 1
+later	!byte not1	Symbol not defined (not1).
+accepted	!byte not(1)
+accepted	!byte NOT(1)
+refused	!byte ~1	No value given.
+accepted	!byte 5 mod 3
+accepted	!byte 5 MOD 3
+refused	!byte 5mod3	Unknown operator.
+refused	!byte 5 mod3	Unknown operator.
+refused	!byte 5 foo 3	Unknown operator.
+refused	!byte 5 not 3	Unknown operator.
+accepted	!byte 5 and not 3
+accepted	!byte 6 div 2
+refused	!byte $	Hex literal without any digits.
+refused	!byte $g	Hex literal without any digits.
+refused	!byte $1g	Unknown operator.
+accepted	!byte $12
+refused	!byte $ 12	Hex literal without any digits.
+refused	!byte %	Binary literal without any digits.
+refused	!byte %2	Binary literal without any digits.
+refused	!byte %12	Expected end-of-statement, found '2' instead.
+accepted	!byte %1.#
+refused	!byte 0b	Binary literal without any digits.
+accepted	!byte 0b1
+refused	!byte 0B1	Unknown operator.
+refused	!byte 0x	Hex literal without any digits.
+accepted	!byte 0x1f
+refused	!byte 0X1f	Unknown operator.
+refused	!byte 0xg	Hex literal without any digits.
+refused	!byte &	No string given.
+refused	!byte &8	No string given.
+accepted	!byte &7
+refused	!byte &78	Expected end-of-statement, found '8' instead.
+accepted	!byte 1.
+accepted	!byte 1.5
+refused	!byte 1.5.5	Expected end-of-statement, found '.' instead.
+accepted	!byte .5
+refused	!byte 1e5	Unknown operator.
+refused	!byte 12a	Unknown operator.
+refused	!byte 1_0	Unknown operator.
+accepted	!byte 08
+accepted	!byte 5%3
+accepted	!byte 5 %1
+accepted	!byte 5 & 3
+accepted	!byte 5&3
+accepted	!byte -5+6
+accepted	!byte - 5+6
+accepted	!byte --5
+accepted	!byte - -5+0
+accepted	!byte ---5+9
+accepted	!byte 5--3
+accepted	!byte 5- -3
+refused	!byte 5-	Syntax error.
+later	!byte 5 - - 	Symbol not defined (-).
+later	- !byte -,1	Number does not fit in 8 bits.
+accepted	- !byte (-)&1
+accepted	- !byte <-
+refused	- !byte -+1	Expected end-of-statement, found '1' instead.
+refused	- !byte - +1	Expected end-of-statement, found '1' instead.
+accepted	!byte <+ / +
+accepted	!byte sin(0)
+refused	!byte sin (0)	Expected end-of-statement, found '(' instead.
+refused	!byte sin(0	Too many '('.
+refused	!byte sin 0	Expected end-of-statement, found '0' instead.
+refused	!byte sin()	Syntax error.
+later	!byte sin	Symbol not defined (sin).
+refused	!byte foo(1)	Unknown function.
+accepted	!byte SIN(0)
+accepted	!byte sin(0)+1
+accepted	!byte int(sin(0)+1)
+accepted	!byte is_number(1)
+refused	!byte lo(5)	Unknown function.
+accepted	!byte <*
+accepted	!byte *-$ff0
+accepted	!byte *-*
+later	!byte ***	Number does not fit in 8 bits.
+later	!word &*	Un-pseudopc operator '&' has no !pseudopc context.
+later	!word &&*	Un-pseudopc operator '&' has no !pseudopc context.
+later	!word &foo / foo	Un-pseudopc operator '&' has no !pseudopc context.
+refused	!word & foo / foo	No string given.
+later	!word &.a / .a	Un-pseudopc operator '&' has no !pseudopc context.
+refused	!word &(foo)	No string given.
+refused	!word &- 	No string given.
+accepted	!if 1 { nop }
+accepted	!if 1{nop}
+refused	!if 1 nop	Unknown operator.
+refused	!if { nop }	No value given.
+refused	!if	No value given.
+refused	!if 1	Expected '{' character.
+refused	!if 1 { nop	Expected '}', found EOF instead.
+refused	!if 1 { nop } nop	Expected end-of-statement or ELIF/ELSE keyword after '}'.
+accepted	!if 1 { nop }; c
+accepted	!if 0 { nop } ELSE { rts }
+refused	!if 0 { nop } else rts	Expected '{' or IF/IFDEF/IFNDEF keyword after ELSE keyword.
+refused	!if 0 { nop } / else { rts }	Syntax error.
+accepted	!if 0 { nop / } else { / rts / }
+refused	!if 0 { nop } else { rts } nop	Expected end-of-statement after ELSE block.
+refused	!if 0 { nop } else { rts } else { brk }	Expected end-of-statement after ELSE block.
+accepted	!if 0 { nop } else if 1 { rts }
+accepted	!if 0 { nop } elif 1 { rts }
+accepted	!if 0 { nop } elif 0 { rts } else { brk }
+refused	!if 0 { nop } else elif 1 { rts }	Expected '{' or IF/IFDEF/IFNDEF keyword after ELSE keyword.
+accepted	!if 0 { nop } else ifdef x { rts }
+accepted	!if 0 { nop } else ifdef x { rts } else { brk }
+accepted	!if 0 { nop } else ifndef x lda #1
+refused	!if 0 { nop } else ifndef x lda	CPU does not support this addressing mode for this mnemonic.
+refused	!if 0 { nop } else foo { rts }	Expected '{' or IF/IFDEF/IFNDEF keyword after ELSE keyword.
+refused	!if 0 { nop } foo { rts }	Expected end-of-statement or ELIF/ELSE keyword after '}'.
+refused	!if 0 { nop } 5	Expected end-of-statement or ELIF/ELSE keyword after '}'.
+refused	!if 0 { nop } !else { rts }	No string given.
+accepted	!if 0 { nop } else{rts}
+accepted	!if 0 { nop }else{rts}
+accepted	!if 1 { nop } else if 1 { rts } else { brk }
+accepted	!ifdef x { nop }
+accepted	!ifdef x nop
+accepted	!ifndef x nop
+refused	!ifndef x nop 5	Expected end-of-statement, found '5' instead.
+refused	!ifndef x lda	CPU does not support this addressing mode for this mnemonic.
+accepted	!ifndef x
+refused	!ifdef	No string given.
+refused	!ifdef { nop }	No string given.
+accepted	!ifndef .x { nop }
+accepted	!ifndef x { nop } else { rts }
+accepted	!ifndef x foo = 5
+accepted	!ifndef x foo nop
+accepted	!ifndef x !byte 1
+accepted	!ifndef x !ifndef y nop
+refused	!ifndef x,y { nop }	Syntax error.
+refused	!ifndef x+1 { nop }	No string given.
+refused	!ifndef 5 { nop }	No string given.
+accepted	foo !ifndef x nop
+refused	foo !ifndef x bar nop	Unknown mnemonic
+accepted	!for i, 3 { nop }
+accepted	!for i, 1, 3 { nop }
+refused	!for i, 1, 3, 1 { nop }	Expected '{' character.
+refused	!for i,1,3 nop	Unknown operator.
+refused	!for i 1,3 { nop }	Expected ',' or IN keyword after loop variable.
+accepted	!for i in "ab" { nop }
+accepted	!for i IN "ab" { nop }
+refused	!for i of "ab" { nop }	Expected ',' or IN keyword after loop variable.
+refused	!for i in { nop }	No value given.
+accepted	!for i+1, 1, 3 { nop }
+refused	!for i+1 in "a" { nop }	Force bits can only be given to counters, not when iterating over string/list contents.
+accepted	!for .i, 1, 3 { nop }
+accepted	!for @i, 1, 3 { nop }
+refused	!for , 1, 3 { nop }	No string given.
+refused	!for i, 1, 3 { nop } nop	Expected end-of-statement, found 'n' instead.
+refused	!for i, 1, 3 { nop	Expected '}', found EOF instead.
+refused	!for i, { nop }	No value given.
+accepted	!for i in [1,2] { nop }
+accepted	!do { nop / !break }
+accepted	!do { nop } while 0
+accepted	!do { nop } until 1
+accepted	!do { nop } WHILE 0
+accepted	!do while 0 { nop }
+accepted	!do until 1 { nop }
+accepted	!do while 0 { nop } while 0
+refused	!do while { nop }	No value given.
+refused	!do foo { nop }	Expected WHILE or UNTIL keyword, or an empty loop condition.
+refused	!do 1 { nop }	Expected WHILE or UNTIL keyword, or an empty loop condition.
+refused	!do { nop } foo 1	Expected WHILE or UNTIL keyword, or an empty loop condition.
+refused	!do { nop } while	No value given.
+refused	!do { nop } while 0 nop	Unknown operator.
+refused	!do nop	Expected WHILE or UNTIL keyword, or an empty loop condition.
+accepted	!while 0 { nop }
+refused	!while { nop }	No value given.
+refused	!while 0 nop	Expected '{' character.
+refused	!while 0	Expected '{' character.
+refused	!while 0 { nop } nop	Expected end-of-statement, found 'n' instead.
+refused	!break	!break not within a loop.
+refused	!continue	!continue not within a loop.
+refused	!return	!return not within a macro.
+accepted	!for i, 1, 2 { !break }
+accepted	!for i, 1, 2 { !if 1 { !continue } }
+refused	!for i, 1, 2 { !break 5 }	Expected end-of-statement, found '5' instead.
+accepted	!macro m { !return } / +m
+later	!macro m { !for i, 1, 2 { !return } } / +m	ShortcutDouble
+refused	!macro m { !break } / +m	!break not within a loop.
+refused	!macro m { !break } / !for i, 1, 2 { +m }	!break not within a loop.
+accepted	!zone
+accepted	!zone foo
+accepted	!zone foo { nop }
+accepted	!zone { nop }
+refused	!zone foo bar	Expected end-of-statement, found 'b' instead.
+refused	!zone .foo	Expected end-of-statement, found '.' instead.
+accepted	!zone 1 { nop }
+accepted	!zn a
+refused	!subzone a { nop }	"!subzone {}" is obsolete; use "!zone {}" instead.
+refused	!sz a { nop }	"!subzone {}" is obsolete; use "!zone {}" instead.
+refused	!cbm	"!cbm" is obsolete; use "!ct pet" instead.
+refused	!realpc	"!pseudopc/!realpc" are obsolete; use "!pseudopc {}" instead.
+refused	!pseudopc $2000	"!pseudopc/!realpc" are obsolete; use "!pseudopc {}" instead.
+accepted	!pseudopc $2000 { nop }
+refused	!pseudopc { nop }	No value given.
+refused	!pseudopc $2000 { nop } nop	Expected end-of-statement, found 'n' instead.
+accepted	!set a = 1
+accepted	!set a+1 = 1
+refused	!set a 1	Syntax error.
+refused	!set a	Syntax error.
+refused	!set = 1	No string given.
+accepted	!set .a = 1
+refused	!set a = 1 { nop }	Expected end-of-statement, found '{' instead.
+refused	!set a = 1, 2	Expected end-of-statement, found ',' instead.
+refused	!al	Chosen CPU does not support long registers.
+accepted	!as
+refused	!rl	Chosen CPU does not support long registers.
+accepted	!rs
+accepted	!cpu 65816 / !al
+accepted	!cpu 65816 / !al { lda #$1234 }
+refused	!cpu 65816 / !al nop	Expected end-of-statement, found 'n' instead.
+accepted	!as { nop }
+accepted	!align 255,0
+refused	!align 255	Syntax error.
+accepted	!align 255,0,1
+refused	!align 255,0,1,2	Expected end-of-statement, found ',' instead.
+refused	!align	No value given.
+accepted	!fill 5
+accepted	!fill 5,1
+refused	!fill 5,1,2	Expected end-of-statement, found ',' instead.
+refused	!fill	No value given.
+accepted	!fi 5
+accepted	!skip 5
+refused	!skip 5,1	Expected end-of-statement, found ',' instead.
+refused	!skip	No value given.
+accepted	!initmem 5
+refused	!initmem 5 5	Expected end-of-statement, found '5' instead.
+refused	!initmem	No value given.
+accepted	!xor 5
+accepted	!xor 5 { !byte 1 }
+refused	!xor { !byte 1 }	No value given.
+refused	!xor	No value given.
+accepted	!scrxor 5, "a"
+refused	!scrxor 5	Syntax error.
+refused	!scrxor 5,	No value given.
+accepted	!hex 12
+refused	!hex 1	Hex digits are not given in pairs.
+refused	!hex 123	Hex digits are not given in pairs.
+accepted	!hex 12 34
+refused	!hex 1 2	Hex digits are not given in pairs.
+accepted	!hex 1234
+accepted	!hex
+refused	!hex gg	Syntax error.
+refused	!hex 12,34	Syntax error.
+refused	!hex $12	Syntax error.
+accepted	!hex 12;34
+accepted	!to "x", cbm
+accepted	!to "x"
+refused	!to "x", foo	Unknown output format.
+refused	!to "x", 5	Unknown output format.
+refused	!to "x",	No string given.
+refused	!to <x>, cbm	Writing to library not supported.
+later	!to x, cbm	Expression did not return a string.
+accepted	!to "x", CBM
+refused	!to "x" cbm	Unknown operator.
+accepted	!to "x", apple
+refused	!to "x", plain nop	Expected end-of-statement, found 'n' instead.
+accepted	!sl "y"
+refused	!sl "y", 5	Expected end-of-statement, found ',' instead.
+refused	!sl	No value given.
+refused	!sl <y>	Writing to library not supported.
+accepted	!source "inc.a"
+refused	!source "inc.a" nop	Unknown operator.
+later	!source <inc.a>	Library path not set. Use --libpath or create an environment variable.
+refused	!source inc.a	Expression did not return a string.
+refused	!source	No value given.
+accepted	!src "inc" + ".a"
+refused	!src "inc.a	Quotes still open at end of line.
+refused	!src <inc.a	Quotes still open at end of line.
+refused	!src <>	No file name given.
+later	!src ""	No file name given.
+accepted	!bin "bin"
+accepted	!bin "bin",2
+accepted	!bin "bin",2,1
+accepted	!bin "bin",,1
+accepted	!bin "bin",
+accepted	!bin "bin",,
+accepted	!bin "bin",2,
+refused	!bin "bin",2,1,1	Expected end-of-statement, found ',' instead.
+refused	!bin	No value given.
+refused	!bin "bin" 2	Expected end-of-statement, found '2' instead.
+accepted	!binary "bin"
+accepted	!ct pet
+accepted	!ct raw
+accepted	!ct scr
+accepted	!ct scr { !text "a" }
+accepted	!ct "tab"
+accepted	!ct "tab" { !text "a" }
+accepted	!ct file="tab"
+accepted	!ct file = "tab"
+refused	!ct file "tab"	Syntax error.
+refused	!ct file	Syntax error.
+refused	!ct foo	Unknown encoding.
+refused	!ct	No string given.
+refused	!ct 5	Unknown encoding.
+refused	!ct pet nop	Expected end-of-statement, found 'n' instead.
+accepted	!convtab PET
+accepted	!addr a = 5
+accepted	!addr a
+accepted	!addr
+accepted	!addr { a = 5 }
+accepted	!addr lda #1
+refused	!addr a = 5 b = 6	Unknown operator.
+accepted	!address a = 5
+accepted	!nowarn lda #1
+accepted	!nowarn
+accepted	!nowarn { nop }
+accepted	!nowarn !addr a = 5
+accepted	!nowarn a nop
+accepted	!debug 1, "a"
+refused	!debug 1	Syntax error.
+accepted	!info "a"
+refused	!info	No value given.
+later	!info 1, "a", x	Symbol not defined (x).
+accepted	!warn "a"
+accepted	!eof
+accepted	!eof / garbage ( ) }
+refused	!eof nop	Expected end-of-statement, found 'n' instead.
+accepted	!eof : garbage 5 5
+later	!if 1 { !eof }	Expected '}', found EOF instead.
+accepted	!if 0 { !eof }
+accepted	!endoffile
+accepted	!outfilestart
+accepted	!outfilelimit
+accepted	!outfilestop
+refused	!outfilestart 5	Expected end-of-statement, found '5' instead.
+refused	{	Syntax error.
+refused	{ nop }	Syntax error.
+refused	}	Expected EOF, found '}' instead.
+refused	nop }	Expected EOF, found '}' instead.
+refused	nop } / nop	Expected EOF, found '}' instead.
+refused	nop {	Expected end-of-statement, found '{' instead.
+refused	nop { nop }	Expected end-of-statement, found '{' instead.
+refused	(5)	Syntax error.
+accepted	#5
+refused	"a"	Syntax error.
+refused	5	Syntax error.
+refused	,	Syntax error.
+refused	=5	Syntax error.
+refused	?	No string given.
+accepted	#!hash / nop
+refused	 #!hash / nop	Syntax error.
+refused	nop / #!hash	Syntax error.
+later	a?b = 1	Substitution symbol is undefined.
+accepted	b = 1 / a?b = 2 / !byte a1
+accepted	b = 1 / a?(b) = 2 / !byte a1
+accepted	b = 1 / a?(b)c = 2 / !byte a1c
+accepted	b = 1 / a?( b ) = 2 / !byte a1
+refused	b = 1 / a?(b = 2	Substitution does not end with ')' character.
+refused	b = 1 / a?(b c) = 2	Substitution does not end with ')' character.
+refused	b = 1 / a?5 = 2	No string given.
+refused	b = 1 / a?() = 2	No string given.
+accepted	b = 1 / a? b = 2 / !byte a1
+accepted	b = "x" / ld?b #1
+accepted	b = "x" / ld?(b) #1
+refused	b = "a" / ld?b #1,x	Expected end-of-statement, found ',' instead.
+accepted	b = "yt" / !b?(b)e 1
+accepted	b = 5 / !byte ?b
+accepted	b = 5 / !byte $?b
+accepted	b = 5 / !byte 1?b
+accepted	b = 5 / !byte ?(b)1
+accepted	b = 5 / !byte ?b+1
+accepted	b = "+1" / !byte 1?b
+accepted	b = 5 / lda ?b,x
+accepted	b = "x" / lda 5,?b
+accepted	b = 1 / a?b nop / jmp a1
+later	b = 1 / +a?b	Macro not defined (or wrong signature).
+accepted	b = 1 / !macro a?b { nop } / +a1
+accepted	b = 1 / .a?b nop / jmp .a1
+accepted	b = 1 / .?b nop
+accepted	b = "x" / .?b nop / jmp .x
+accepted	b = 1 / !zone a?b
+accepted	b = "02" / !cpu 65c?b / phx
+accepted	b = "02" / !cpu 65c?(b) { phx }
+accepted	b = 1 / !if ?b { nop }
+accepted	b = 1 / !ifdef a?b { nop }
+accepted	b = 1 / !for a?b, 1, 2 { nop }
+accepted	b = 1 / !set a?b = 5
+later	b = "a" / !byte ?b?b	Symbol not defined (aa).
+accepted	b = "nop" / ?b
+accepted	b = "nop" / ?b / rts
+accepted	b = "foo" / ?b nop / jmp foo
+accepted	b = "foo" / ?b = 5 / !byte foo
+later	b = "foo" / x ?b	Unknown mnemonic

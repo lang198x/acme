@@ -1,0 +1,24 @@
+# Fuzz target for lang198x-acme, run with cargo-fuzz on a pinned nightly.
+# A separate workspace, so its dependencies never reach the library.
+[package]
+name = "lang198x-acme-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4.13"
+lang198x-acme = { path = "../crates/acme" }
+
+[[bin]]
+name = "parse"
+path = "fuzz_targets/parse.rs"
+test = false
+doc = false
+bench = false
+
+[workspace]
+members = ["."]

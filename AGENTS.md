@@ -28,6 +28,8 @@ Two records bind it:
 
 ## Working here
 
+- `scripts/acme-instructions.py` makes `src/instructions/table.rs`, and
+  `scripts/acme-trials.py` asks ACME again about `tests/trials.txt`. Both need ACME 0.97.
 - Rust is pinned in `rust-toolchain.toml`. In sessions that set `RUSTUP_TOOLCHAIN`, run
   cargo with `env -u RUSTUP_TOOLCHAIN` so the pin applies.
 - Before pushing: `cargo fmt --all --check`,

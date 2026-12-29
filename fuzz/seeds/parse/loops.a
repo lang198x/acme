@@ -1,0 +1,2 @@
+!for i, 1, 8 { !if i = 3 { !continue } else { !byte <table?i, sin(i) * 2.5 } }
+- dex : bne -
