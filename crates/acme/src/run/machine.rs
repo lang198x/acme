@@ -443,7 +443,13 @@ impl Machine<'_> {
 
     /// Passes on what the parser found from one place to another, but not what it found inside
     /// the blocks. Returns whether the text is right.
-    fn check(&mut self, source: &Source, from: usize, to: usize, blocks: &[TextRange]) -> bool {
+    pub(super) fn check(
+        &mut self,
+        source: &Source,
+        from: usize,
+        to: usize,
+        blocks: &[TextRange],
+    ) -> bool {
         let found: Vec<Diagnostic> = source
             .diagnostics(from, to)
             .iter()

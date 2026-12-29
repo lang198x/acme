@@ -129,6 +129,26 @@
 > 0010 ea60
 *=$10 / nop / !eof / junk
 > 0010 ea
+*=$10 / nop / !eof 1
+> refused 3
+*=$10 / nop / !eof !byte 1
+> refused 3
+*=$10 / nop / !eof( / junk
+> refused 3
+*=$10 / nop / !eof } / rts
+> 0010 ea
+*=$10 / nop / !eof : junk
+> 0010 ea
+*=$10 / nop / !eof ; junk / junk
+> 0010 ea
+*=$10 / !if 0 { !eof 1 } / nop
+> 0010 ea
+*=$10 / nop / !endoffile x
+> refused 3
+*=$10 / nop / !eof {
+> refused 3
+*=$10 / nop / !eof / }
+> 0010 ea
 *=$10 / !if 1 { !eof } / junk
 > refused 2
 *=$10 / !bin "bin" / !bin "bin", 2 / !bin "bin", 2, 1 / !bin "bin",,3 / !bin "bin", 6

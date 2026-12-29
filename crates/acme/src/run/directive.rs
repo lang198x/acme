@@ -125,6 +125,15 @@ impl Machine<'_> {
                         let text = "The file ends here, but a block is still open";
                         return self.stop_at(source, range, text);
                     }
+                    // Nothing else of the line is run, so report what is wrong with it here.
+                    let from = range.end().to_usize();
+                    let line = source.text[from..].find(['\r', '\n']);
+                    self.check(
+                        source,
+                        from,
+                        line.map_or(source.text.len(), |len| from + len) + 1,
+                        &[],
+                    );
                     self.at_end_of_file = true;
                     return Ok(Flow::Skip);
                 }
