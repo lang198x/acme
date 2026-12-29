@@ -1,0 +1,6 @@
+*=$10
+x nop
+@a nop
+y nop
+@a nop
+jmp @a

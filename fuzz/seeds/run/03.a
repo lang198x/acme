@@ -1,0 +1,4 @@
+*=$1000
+!initmem later
+nop
+later = 1

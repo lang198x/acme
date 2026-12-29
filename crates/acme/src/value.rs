@@ -258,6 +258,18 @@ impl Value {
         }
     }
 
+    /// Returns how many numbers and characters are in it, and how deeply its lists nest.
+    pub(crate) fn weight(&self) -> (usize, usize) {
+        match self {
+            Self::Number(_) => (1, 0),
+            Self::String(text) => (text.len(), 0),
+            Self::List(items) => items.iter().fold((1, 1), |(size, depth), item| {
+                let (inner, below) = item.weight();
+                (size + inner, depth.max(below + 1))
+            }),
+        }
+    }
+
     /// Returns what `!warn` prints for the value.
     #[must_use]
     pub fn to_message(&self) -> Vec<u8> {

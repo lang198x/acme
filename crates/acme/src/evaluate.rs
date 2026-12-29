@@ -84,7 +84,8 @@ impl std::error::Error for NoPseudopc {}
 #[derive(Debug, Clone, PartialEq)]
 pub struct Evaluation {
     value: Value,
-    is_undefined: bool,
+    undefined_count: usize,
+    weight: usize,
     diagnostics: Vec<Diagnostic>,
     warnings: Vec<Warning>,
 }
@@ -108,7 +109,18 @@ impl Evaluation {
     /// This can be false even if a symbol has no value, as in `[later, 1][1]`.
     #[must_use]
     pub fn is_undefined(&self) -> bool {
-        self.is_undefined
+        self.undefined_count > 0
+    }
+
+    /// Returns how many times ACME counts the expression as undefined. It reads the program
+    /// again only while the sum of these goes down.
+    pub(crate) fn undefined_count(&self) -> usize {
+        self.undefined_count
+    }
+
+    /// Returns the size of the values that the symbols have.
+    pub(crate) fn weight(&self) -> usize {
+        self.weight
     }
 
     /// Returns what is wrong. ACME refuses what is *invalid*. A symbol without a value is
@@ -175,7 +187,8 @@ impl Warning {
 pub fn evaluate(expression: &Expr, context: &mut dyn Context) -> Evaluation {
     let mut evaluator = Evaluator {
         context,
-        hides_undefined: false,
+        undefined_count: 0,
+        weight: 0,
         diagnostics: Vec::new(),
         warnings: Vec::new(),
     };
@@ -185,19 +198,25 @@ pub fn evaluate(expression: &Expr, context: &mut dyn Context) -> Evaluation {
         Err(Broken) => (Value::UNDEFINED, true),
     };
     Evaluation {
-        is_undefined: is_broken || evaluator.hides_undefined || !value.is_defined(),
+        undefined_count: evaluator.undefined_count + usize::from(is_broken || !value.is_defined()),
+        weight: evaluator.weight,
         value,
         diagnostics: evaluator.diagnostics,
         warnings: evaluator.warnings,
     }
 }
 
+/// How many numbers and characters the symbols of one expression can have. ACME stops only when
+/// the memory is full.
+const MAX_WEIGHT: usize = 1 << 22;
+
 /// The parser found a mistake here, so part of the expression is missing.
 struct Broken;
 
 struct Evaluator<'c> {
     context: &'c mut dyn Context,
-    hides_undefined: bool,
+    undefined_count: usize,
+    weight: usize,
     diagnostics: Vec<Diagnostic>,
     warnings: Vec<Warning>,
 }
@@ -240,16 +259,16 @@ impl Evaluator<'_> {
             Expr::Name(name) => {
                 let name = name.ident().ok_or(Broken)?;
                 let value = self.context.symbol(name.text());
-                Ok(self.known(expression, name.text(), value))
+                self.known(expression, name.text(), value)
             }
             Expr::AnonymousReference(label) => {
                 let text = label.syntax().text().to_string();
                 let value = self.context.anonymous(&text);
-                Ok(self.known(expression, &text, value))
+                self.known(expression, &text, value)
             }
             Expr::ProgramCounter(_) => {
                 let value = self.context.program_counter().map(Value::from);
-                Ok(self.known(expression, "*", value))
+                self.known(expression, "*", value)
             }
             Expr::Spliced(_) => {
                 self.say(
@@ -306,14 +325,26 @@ impl Evaluator<'_> {
     }
 
     /// Says that a symbol has no value, if it has none.
-    fn known(&mut self, expression: &Expr, name: &str, value: Option<Value>) -> Value {
+    fn known(
+        &mut self,
+        expression: &Expr,
+        name: &str,
+        value: Option<Value>,
+    ) -> Result<Value, Broken> {
         let value = value.unwrap_or(Value::UNDEFINED);
+        // Each value here is copied once, so this limits the whole expression.
+        self.weight = self.weight.saturating_add(value.weight().0);
+        if self.weight > MAX_WEIGHT {
+            let message = "The values here are too big to work out";
+            self.say(DiagnosticKind::Unsupported, expression, message);
+            return Err(Broken);
+        }
         // A list with an unknown number in it is fine: ACME asks only about the symbol.
         if matches!(&value, Value::Number(number) if !number.is_defined()) {
             let message = format!("`{name}` has no value yet");
             self.say(DiagnosticKind::Unknown, expression, message);
         }
-        value
+        Ok(value)
     }
 
     fn unpseudo(&mut self, unpseudo: &Unpseudo) -> Result<Value, Broken> {
@@ -417,7 +448,7 @@ impl Evaluator<'_> {
     }
 
     fn report(&mut self, expression: &Expr, operator: Option<Unary>, report: Report) {
-        self.hides_undefined |= report.hides_undefined;
+        self.undefined_count += usize::from(report.hides_undefined);
         for _ in 0..report.cut_decimals {
             let message = "This operator drops what is after the decimal point";
             self.warn(expression, message);

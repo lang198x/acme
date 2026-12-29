@@ -1,0 +1,7 @@
+*=$10
+!macro m {
+- dex
+bne -
+}
++m
++m

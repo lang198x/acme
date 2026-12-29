@@ -199,7 +199,12 @@ fn nodes(node: &SyntaxNode) -> impl Iterator<Item = SyntaxNode> + use<> {
     node.children().filter_map(SyntaxElement::into_node)
 }
 
-fn tokens(node: &SyntaxNode) -> impl Iterator<Item = SyntaxToken> + use<> {
+/// Returns the words between the values, such as `overlay`.
+pub(crate) fn keywords(node: &SyntaxNode) -> impl Iterator<Item = SyntaxToken> + use<> {
+    tokens(node).filter(|token| token.kind() == kinds::KEYWORD)
+}
+
+pub(crate) fn tokens(node: &SyntaxNode) -> impl Iterator<Item = SyntaxToken> + use<> {
     node.children().filter_map(SyntaxElement::into_token)
 }
 
@@ -444,6 +449,14 @@ impl If {
 }
 
 impl Branch {
+    /// Returns the words that start the branch, in small letters, such as `else` and `if`.
+    pub(crate) fn words(&self) -> Vec<String> {
+        let first =
+            token(&self.0, kinds::PSEUDO_OP_NAME).map(|name| name.text()[1..].to_ascii_lowercase());
+        let others = keywords(&self.0).map(|word| word.text().to_ascii_lowercase());
+        first.into_iter().chain(others).collect()
+    }
+
     /// Returns the value that `!if` checks, or the symbol of `!ifdef` or `!ifndef`. An
     /// `else` has none.
     #[must_use]
@@ -463,6 +476,12 @@ impl For {
     #[must_use]
     pub fn counter(&self) -> Option<Expr> {
         child(&self.0)
+    }
+
+    /// Returns the size that the program gives the counter, from 1 to 3 bytes.
+    #[must_use]
+    pub fn size(&self) -> Option<u8> {
+        size(&self.0)
     }
 
     /// Returns the first and last number, or the list that follows `in`.

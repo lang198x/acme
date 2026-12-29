@@ -1,0 +1,20 @@
+*=$1000
+!macro m .n { !by .n, <* }
+!macro n ~.n {
+!set .n = *
+nop
+}
+a = 1
+!set b = 2
+c = 3
+-
+!for @c, c {
+!ct pet {
+!ifdef .c inc
+}
+!skip 2
+}
+!skip a
+* = $fff
+later
++

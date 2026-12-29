@@ -22,10 +22,17 @@ wrong. `ast` has a typed view of each part.
 number, a string or a list, and `Context` tells it what the symbols are. `value::Layout`
 turns a value into the bytes that `!byte`, `!text` and their relatives write.
 
-To check programs from the command line:
+`run::Runner` runs a whole program: its conditions, loops, macros and other files, as often as
+ACME would, until every symbol has a value. The result has the bytes and what wrote each of
+them, the symbols, and the messages. It asks a `run::Host` for the opcodes and the files,
+because this crate has neither.
+
+From the command line, the first of these checks how programs are written, and the second
+runs them:
 
 ```sh
 cargo run --example check -- program.a
+cargo run --example run -- program.a
 ```
 
 To use it in a Rust project, run `cargo add lang198x-acme`.
@@ -39,18 +46,21 @@ processors. It finds:
   opcode
 - instructions, and forms of them, that the processor does not have. It follows `!cpu`.
 
-What depends on a value, a macro or another file is *unknown*, not wrong. After a
-`!source`, for example, another file may have chosen the processor.
+For `parse`, what depends on a value, a macro or another file is *unknown*, not wrong. After
+a `!source`, for example, another file may have chosen the processor. A `Runner` finds the
+rest, such as a missing symbol, a number that is too big or a branch that is too far.
 
 ## What it does not do
 
-- It does not run a program, so it gives symbols no values. A program that uses this crate
-  must say what they are.
-- `parse` cannot say that a symbol is missing, that a number is too big or that a branch is
-  too far.
-- It does not follow macros, loops or `!source`.
-- It checks blocks that ACME skips. ACME does not read what is in `!if 0 { … }`.
-- Brackets, and blocks, can nest only 100 deep.
+- It has no opcodes. `scripts/acme-opcodes.py` gets them from ACME, for the tests.
+- It writes no files. The result says which ones the program asks for.
+- `parse` checks blocks that ACME skips. ACME does not read what is in `!if 0 { … }`, and a
+  `Runner` says nothing about it.
+- A `Runner` stops after ten million steps, unless told otherwise. ACME would go on until its
+  memory is full, or for ever.
+- A `?` cannot put a bracket or a quote into the program.
+- Brackets, and blocks, can nest only 100 deep. While a program runs, its blocks, macros
+  and files can nest 250 deep together.
 
 The [design](https://github.com/lang198x/lang198x/blob/main/docs/plans/acme-front-end.md)
 says what comes next.
@@ -70,9 +80,12 @@ says what comes next.
 - Some results depend on the computer that ACME was built for, such as a shift by 32 or more.
   This crate gives those of ACME on a 64-bit ARM Mac. The last digits of a sine can differ
   between computers.
+- `tests/runs.txt` has over 500 whole programs with ACME's bytes, warnings and errors.
+  `scripts/acme-runs.py` makes random ones too, and compares them with ACME. After a mistake,
+  a `Runner` can report more lines than ACME, or fewer.
 - The 876 ACME programs of the [Code198x](https://code198x.com) courses read without a
-  complaint.
-- A fuzzer looks for text that makes it panic or lose a character.
+  complaint. Run, each one gives ACME's bytes and symbols, or is refused as ACME refuses it.
+- Fuzzers look for text that makes it panic, lose a character or never end.
 
 ## Licence
 

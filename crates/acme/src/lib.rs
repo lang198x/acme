@@ -23,6 +23,7 @@ pub mod kinds;
 mod parser;
 mod profile;
 mod pseudo_ops;
+pub mod run;
 pub mod value;
 
 pub use evaluate::{Context, Evaluation, NoPseudopc, Warning, evaluate};

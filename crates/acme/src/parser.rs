@@ -40,21 +40,57 @@ const MAX_DEPTH: usize = 100;
 ///
 /// Returns an error if the text is 4 GiB or longer.
 pub fn parse(text: &str, profile: Profile) -> Result<Parse, ParseError> {
+    parse_part(text, State::start(profile.cpu()), true).map(|(parse, _)| parse)
+}
+
+/// What the parser knows where a statement starts.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct State {
+    /// Where the statement starts.
+    pub(crate) at: usize,
+    pub(crate) cpu: Cpu,
+    /// Whether nothing outside the text so far can have changed the processor.
+    pub(crate) cpu_is_sure: bool,
+    pub(crate) place: Place,
+}
+
+impl State {
+    /// Returns what a file starts with.
+    pub(crate) fn start(cpu: Cpu) -> Self {
+        Self {
+            at: 0,
+            cpu,
+            cpu_is_sure: true,
+            place: Place::default(),
+        }
+    }
+}
+
+/// Reads a whole file, or a statement from one. Also returns the state at the start of each
+/// statement, in their order.
+pub(crate) fn parse_part(
+    text: &str,
+    start: State,
+    is_file: bool,
+) -> Result<(Parse, Vec<State>), ParseError> {
     let mut parser = Parser {
         text,
         at: 0,
         tree: TreeBuilder::new(text),
         diagnostics: Vec::new(),
-        cpu: profile.cpu(),
-        cpu_is_sure: true,
+        states: Vec::new(),
+        cpu: start.cpu,
+        cpu_is_sure: start.cpu_is_sure,
         macro_sets_cpu: false,
-        place: Place::default(),
+        place: start.place,
         blocks: 0,
         depth: 0,
         open_parens: 0,
     };
     parser.tree.start_node(kinds::SOURCE_FILE);
-    parser.first_line();
+    if is_file {
+        parser.first_line();
+    }
     loop {
         parser.statements();
         if parser.peek() != Some('}') {
@@ -66,7 +102,8 @@ pub fn parse(text: &str, profile: Profile) -> Result<Parse, ParseError> {
     parser.tree.finish_node();
     let tree = parser.tree.finish().map_err(ParseError::Build)?;
     parser.diagnostics.sort_by_key(|one| one.range().start());
-    Parse::new(tree, parser.diagnostics).map_err(ParseError::Diagnostic)
+    let parse = Parse::new(tree, parser.diagnostics).map_err(ParseError::Diagnostic)?;
+    Ok((parse, parser.states))
 }
 
 /// Why a program could not become a tree.
@@ -98,9 +135,9 @@ type Step<T = ()> = Result<T, Skip>;
 
 /// What the blocks around a statement allow.
 #[derive(Debug, Clone, Copy, Default)]
-struct Place {
-    in_loop: bool,
-    in_macro: bool,
+pub(crate) struct Place {
+    pub(crate) in_loop: bool,
+    pub(crate) in_macro: bool,
 }
 
 struct Parser<'t> {
@@ -109,6 +146,7 @@ struct Parser<'t> {
     at: usize,
     tree: TreeBuilder<'t>,
     diagnostics: Vec<Diagnostic>,
+    states: Vec<State>,
     cpu: Cpu,
     /// Whether nothing outside the text so far can have changed the processor.
     cpu_is_sure: bool,
@@ -124,16 +162,16 @@ struct Parser<'t> {
 }
 
 /// Returns whether a character can start a name.
-const fn starts_name(c: char) -> bool {
+pub(crate) const fn starts_name(c: char) -> bool {
     c.is_ascii_alphabetic() || c == '_' || !c.is_ascii()
 }
 
 /// Returns whether a character can be in a name.
-const fn continues_name(c: char) -> bool {
+pub(crate) const fn continues_name(c: char) -> bool {
     starts_name(c) || c.is_ascii_digit()
 }
 
-const fn is_blank(c: char) -> bool {
+pub(crate) const fn is_blank(c: char) -> bool {
     matches!(c, ' ' | '\t')
 }
 
@@ -324,6 +362,12 @@ impl<'t> Parser<'t> {
     }
 
     fn statement(&mut self) {
+        self.states.push(State {
+            at: self.at,
+            cpu: self.cpu,
+            cpu_is_sure: self.cpu_is_sure,
+            place: self.place,
+        });
         self.tree.start_node(kinds::STATEMENT);
         let mut has_symbol = false;
         while !self.at_end() {
@@ -530,7 +574,7 @@ fn ends(text: &str) -> bool {
 
 /// The length of text in quotes with both its quotes, and whether it has the second one. A
 /// line's end stops it, and a backslash takes away what the next character means.
-fn quoted_len(text: &str, closing: char) -> (usize, bool) {
+pub(crate) fn quoted_len(text: &str, closing: char) -> (usize, bool) {
     let mut escaped = false;
     for (at, c) in text.char_indices().skip(1) {
         if is_line_end(c) {
@@ -548,7 +592,7 @@ fn quoted_len(text: &str, closing: char) -> (usize, bool) {
 }
 
 /// The length of what is in a block, from after its `{` to before its `}`.
-fn block_len(text: &str) -> usize {
+pub(crate) fn block_len(text: &str) -> usize {
     let mut depth = 0_usize;
     let mut at = 0;
     while let Some(c) = text[at..].chars().next() {
