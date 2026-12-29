@@ -5,3 +5,12 @@ All notable changes to `lang198x-acme` are recorded here. The format is based on
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [0.1.0](https://github.com/lang198x/acme/releases/tag/lang198x-acme-v0.1.0) - 2026-12-29
+
+### Added
+
+- **A parser for ACME 0.97.** It reads a program into a syntax tree that holds every
+  character, with a typed view of each part. It reports mistakes in how the program is
+  written, and instructions that the processor does not have, for all ten of ACME's
+  processors ([#1](https://github.com/lang198x/acme/pull/1)).
