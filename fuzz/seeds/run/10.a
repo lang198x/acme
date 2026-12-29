@@ -1,0 +1,9 @@
+*=$1000
+!macro m .n { !by .n, <* }
+!macro n ~.n {
+!set .n = *
+nop
+}
++n ~a
+later
++

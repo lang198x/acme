@@ -1,0 +1,9 @@
+*=$1000
+!macro m .n { !by .n, <* }
+a = 1
+!macro m @b, .b {
+bne *
+ldx : x?c = .b
+}
+later
++

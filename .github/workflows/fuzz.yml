@@ -30,7 +30,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [parse]
+        target: [parse, run]
     steps:
       - uses: actions/checkout@v7
         with:

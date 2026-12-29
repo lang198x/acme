@@ -20,8 +20,10 @@ Two records bind it:
   in the middle of a file.
 - **ACME's tables may be copied,** because it is GPL 2.0 or later. Say so where you do.
 - **The tree holds one file, exactly as written.** Macros, loops and `!source` are not
-  followed, and no value is worked out. `evaluate` does that, for one expression at a time.
-- **Unknown is not an error.** What depends on a value, a macro or another file is reported
+  followed there, and no value is worked out. `evaluate` does that for one expression, and
+  `run` for a whole program.
+- **The library has no opcodes and opens no files.** A `run::Host` gives it both.
+- **For `parse`, unknown is not an error.** What depends on a value, a macro or another file is reported
   as unknown.
 - **Parsing never fails and no input panics.**
 - **Documentation is plain English,** and every public item is documented.
@@ -29,7 +31,9 @@ Two records bind it:
 ## Working here
 
 - `scripts/acme-instructions.py` makes `src/instructions/table.rs`, and
-  `scripts/acme-trials.py` asks ACME again about `tests/trials.txt`. Both need ACME 0.97.
+  `scripts/acme-trials.py` asks ACME again about `tests/trials.txt`.
+  `scripts/acme-opcodes.py` makes `tests/opcodes.txt`. `scripts/acme-runs.py` compares whole
+  programs with ACME, and makes `tests/runs.txt`. All need ACME 0.97.
 - Rust is pinned in `rust-toolchain.toml`. In sessions that set `RUSTUP_TOOLCHAIN`, run
   cargo with `env -u RUSTUP_TOOLCHAIN` so the pin applies.
 - Before pushing: `cargo fmt --all --check`,

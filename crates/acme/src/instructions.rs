@@ -11,8 +11,14 @@ pub(crate) enum Shape {
     Memory,
     /// Nothing.
     Nothing,
-    /// One address.
-    Target,
+    /// An address of one byte.
+    ZeroPage,
+    /// A branch target up to 128 bytes away.
+    Near,
+    /// A branch target anywhere in the bank. The offset starts two bytes into the instruction.
+    Far,
+    /// The same, but the offset starts after the instruction.
+    Farther,
     /// An address and a branch target, as in `bbr0 $12,there`.
     BitBranch,
     /// Two banks, as in `mvn 1,2`.
@@ -107,6 +113,11 @@ impl Row {
             Some(size) if !matches!(mode, Mode::Implied) => sizes & (1 << (size - 1)) != 0,
             _ => sizes != 0,
         }
+    }
+
+    /// Returns the sizes that a mode can have, with a bit for each of one, two and three.
+    pub(crate) const fn sizes(&self, mode: Mode) -> u8 {
+        ((self.forms >> (mode as u32 * 3)) & 7) as u8
     }
 
     const fn is_for(&self, cpu: Cpu) -> bool {

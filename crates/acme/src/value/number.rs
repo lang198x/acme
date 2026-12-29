@@ -57,6 +57,36 @@ impl Number {
         }
     }
 
+    /// Gives a symbol's number a new value, as `number_assign` in ACME does. Returns whether
+    /// the symbol had another value, and `can_change` does not allow it.
+    pub(crate) fn assign(&mut self, new: Self, can_change: bool) -> bool {
+        let old = *self;
+        let old_fits_byte = old.fits_byte && !can_change;
+        *self = Self {
+            size: old.size.or(new.size),
+            fits_byte: old_fits_byte || (new.fits_byte && !old.was_undefined),
+            was_undefined: old.was_undefined || new.was_undefined,
+            ..new
+        };
+        !can_change && old.differs(&new)
+    }
+
+    /// Returns the number that `!for` starts with.
+    pub(crate) fn counter(value: i32, address_count: i32) -> Self {
+        Self {
+            address_count,
+            ..Self::from(value)
+        }
+    }
+
+    /// Returns the same number, but not known.
+    pub(crate) fn forget(self) -> Self {
+        Self {
+            amount: Amount::Undefined,
+            ..self
+        }
+    }
+
     /// Returns the same number with another amount.
     pub(crate) fn with_integer(self, value: i32) -> Self {
         Self {

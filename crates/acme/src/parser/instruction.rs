@@ -126,7 +126,9 @@ impl Parser<'_> {
     fn operands(&mut self, shape: Shape) -> Step {
         match shape {
             Shape::Memory | Shape::Nothing | Shape::Reserved => {}
-            Shape::Target => self.node(kinds::OPERAND, Self::value)?,
+            Shape::ZeroPage | Shape::Near | Shape::Far | Shape::Farther => {
+                self.node(kinds::OPERAND, Self::value)?;
+            }
             Shape::BitBranch => {
                 self.node(kinds::OPERAND, Self::value)?;
                 self.expect(',', kinds::COMMA)?;
