@@ -10,7 +10,9 @@ All notable changes to `lang198x-acme` are recorded here. The format is based on
 
 ### Added
 
-- work out the values of ACME expressions
+- **Works out ACME's values.** `evaluate` gives what an expression is worth: a number, a string
+  or a list, with ACME's mistakes and warnings. `value::Layout` gives the bytes that `!byte`,
+  `!text` and their relatives write ([#3](https://github.com/lang198x/acme/pull/3)).
 
 ## [0.1.0](https://github.com/lang198x/acme/releases/tag/lang198x-acme-v0.1.0) - 2026-12-29
 
