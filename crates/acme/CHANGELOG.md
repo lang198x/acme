@@ -10,7 +10,8 @@ All notable changes to `lang198x-acme` are recorded here. The format is based on
 
 ### Fixed
 
-- refuse extra text after `!eof`
+- **Extra text after `!eof` is an error**, as in ACME 0.97. The runner used to stop there without
+  saying anything ([#9](https://github.com/lang198x/acme/pull/9)).
 
 ## [0.1.3](https://github.com/lang198x/acme/compare/lang198x-acme-v0.1.2...lang198x-acme-v0.1.3) - 2026-12-29
 
