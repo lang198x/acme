@@ -18,6 +18,10 @@ for one in found.diagnostics() {
 `parse` reads a program into a syntax tree that holds every character of it, with what is
 wrong. `ast` has a typed view of each part.
 
+`evaluate` works out what an expression in the tree is worth, as ACME does. A value is a
+number, a string or a list, and `Context` tells it what the symbols are. `value::Layout`
+turns a value into the bytes that `!byte`, `!text` and their relatives write.
+
 To check programs from the command line:
 
 ```sh
@@ -40,8 +44,10 @@ What depends on a value, a macro or another file is *unknown*, not wrong. After 
 
 ## What it does not do
 
-- It works out no values, so it cannot say that a symbol is missing, that a number is too
-  big or that a branch is too far.
+- It does not run a program, so it gives symbols no values. A program that uses this crate
+  must say what they are.
+- `parse` cannot say that a symbol is missing, that a number is too big or that a branch is
+  too far.
 - It does not follow macros, loops or `!source`.
 - It checks blocks that ACME skips. ACME does not read what is in `!if 0 { … }`.
 - Brackets, and blocks, can nest only 100 deep.
@@ -57,6 +63,13 @@ says what comes next.
   each one in ACME, for each processor.
 - The order of operators was compared with ACME on 2,400 random expressions. Each gave the
   same result with brackets around every part, as the tree groups it.
+- `tests/values.txt` has over 700 expressions, and over 500 values that `!byte` and its
+  relatives write, with ACME's own answers. `scripts/acme-values.py` also compared 10,000
+  random expressions with ACME: what it refuses, its warnings, the value, the length of an
+  address, and whether the number is an address. All were the same.
+- Some results depend on the computer that ACME was built for, such as a shift by 32 or more.
+  This crate gives those of ACME on a 64-bit ARM Mac. The last digits of a sine can differ
+  between computers.
 - The 876 ACME programs of the [Code198x](https://code198x.com) courses read without a
   complaint.
 - A fuzzer looks for text that makes it panic or lose a character.

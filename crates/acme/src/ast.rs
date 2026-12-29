@@ -526,6 +526,30 @@ impl Name {
     }
 }
 
+impl Literal {
+    /// Returns the text. Its kind says whether it is a number, a decimal, a string or a
+    /// character.
+    #[must_use]
+    pub fn token(&self) -> Option<SyntaxToken> {
+        tokens(&self.0).next()
+    }
+}
+
+impl Unpseudo {
+    /// Returns the address, which is a [`Expr::Name`], a [`Expr::Spliced`] or a
+    /// [`Expr::ProgramCounter`].
+    #[must_use]
+    pub fn target(&self) -> Option<Expr> {
+        child(&self.0)
+    }
+
+    /// Returns how many `&` there are. Each one is for one `!pseudopc` block.
+    #[must_use]
+    pub fn levels(&self) -> usize {
+        token(&self.0, kinds::AMPERSAND).map_or(0, |token| token.text().len())
+    }
+}
+
 impl Paren {
     /// Returns the value between the brackets.
     #[must_use]
