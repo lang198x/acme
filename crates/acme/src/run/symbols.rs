@@ -3,8 +3,9 @@
 
 use std::collections::HashMap;
 use std::rc::Rc;
+use std::sync::Arc;
 
-use super::Location;
+use super::{Location, Zone};
 use crate::Value;
 use crate::value::Number;
 
@@ -79,6 +80,8 @@ pub(super) struct Symbols {
     pub(super) section: Section,
     last_local: ScopeId,
     last_cheap: ScopeId,
+    /// The titles of zones, and the labels in front of names with an `@`.
+    titles: HashMap<(bool, ScopeId), Arc<str>>,
     pub(super) pass: usize,
 }
 
@@ -91,6 +94,7 @@ impl Symbols {
             section: Section { local: 1, cheap: 1 },
             last_local: 1,
             last_cheap: 1,
+            titles: HashMap::new(),
             pass: 0,
         }
     }
@@ -104,14 +108,18 @@ impl Symbols {
     }
 
     /// Starts a zone. Names that start with `@` keep their scope.
-    pub(super) fn start_zone(&mut self) {
+    pub(super) fn start_zone(&mut self, title: Option<&str>) {
         self.last_local += 1;
+        if let Some(title) = title {
+            self.titles.insert((false, self.last_local), title.into());
+        }
         self.section.local = self.last_local;
     }
 
     /// Starts the code after a label.
-    pub(super) fn start_cheap(&mut self) {
+    pub(super) fn start_cheap(&mut self, label: &str) {
         self.last_cheap += 1;
+        self.titles.insert((true, self.last_cheap), label.into());
         self.section.cheap = self.last_cheap;
     }
 
@@ -122,6 +130,22 @@ impl Symbols {
             Some(b'@') => self.section.cheap,
             _ => GLOBAL,
         }
+    }
+
+    /// Returns where a name with a `.` or `@` counts.
+    pub(super) fn zone(&self, name: &str) -> Option<Zone> {
+        let is_cheap = name.starts_with('@');
+        let scope = self.scope(name);
+        (scope != GLOBAL).then(|| Zone {
+            number: scope - 1,
+            title: self.titles.get(&(is_cheap, scope)).cloned(),
+        })
+    }
+
+    /// Whether this pass has given the symbol a value.
+    pub(super) fn is_set_in_pass(&self, id: SymbolId) -> bool {
+        let symbol = &self.all[id.0];
+        symbol.definition.is_some() && symbol.pass == self.pass
     }
 
     /// Whether a label of this name starts a new scope for names with an `@`.

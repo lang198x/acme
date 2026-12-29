@@ -62,7 +62,7 @@ impl Machine<'_> {
             "bin" | "binary" => self.binary(source, op)?,
             "src" | "source" => {
                 if let Some((name, is_library)) = self.file_name(source, op)?
-                    && let Some(file) = self.file_at(source, range, name, is_library)
+                    && let Some(file) = self.file_at(source, range, name, is_library, true)
                 {
                     self.include(source, range, &file)?;
                 }
@@ -97,7 +97,8 @@ impl Machine<'_> {
             }
             "zn" | "zone" => {
                 let outer = self.symbols.section;
-                self.symbols.start_zone();
+                let title = op.values().next().and_then(super::machine::name_of);
+                self.symbols.start_zone(title.as_deref());
                 if self.block_of(source, op, frame)? {
                     self.symbols.section = outer;
                 }
@@ -237,7 +238,8 @@ impl Machine<'_> {
             return self.stop_at(source, range, "`!skip` cannot go back");
         }
         let mut troubles = Vec::new();
-        self.output.skip(count, &mut troubles);
+        let location = self.location(source, range);
+        self.output.skip(count, location, &mut troubles);
         self.troubles(source, range, troubles)
     }
 
@@ -397,9 +399,10 @@ impl Machine<'_> {
         range: TextRange,
         name: String,
         is_library: bool,
+        is_source: bool,
     ) -> Option<Rc<super::File>> {
         let text = format!("There is no file `{name}`");
-        let found = self.find_file(source, name, is_library);
+        let found = self.find_file(source, range, name, is_library, is_source);
         if found.is_none() {
             self.invalid(source, range, text);
         }
@@ -411,7 +414,7 @@ impl Machine<'_> {
         let Some((name, is_library)) = self.file_name(source, op)? else {
             return Ok(());
         };
-        let Some(file) = self.file_at(source, range, name, is_library) else {
+        let Some(file) = self.file_at(source, range, name, is_library, false) else {
             return Ok(());
         };
         // The size can be missing, so what follows each comma matters.
@@ -467,7 +470,7 @@ impl Machine<'_> {
                 let Some((name, is_library)) = self.file_name(source, op)? else {
                     return Ok(());
                 };
-                let Some(file) = self.file_at(source, range, name, is_library) else {
+                let Some(file) = self.file_at(source, range, name, is_library, false) else {
                     return Ok(());
                 };
                 let table = file

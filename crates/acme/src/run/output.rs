@@ -3,7 +3,7 @@
 use std::rc::Rc;
 
 use super::symbols::PseudoPc;
-use super::{Chunk, Location};
+use super::{Chunk, Instruction, Location, Record, Skip};
 
 /// The end of the memory that a program can fill, as in ACME.
 pub(super) const MEMORY_SIZE: i64 = 0x100_0000;
@@ -31,10 +31,10 @@ pub(super) enum Trouble {
 #[derive(Debug)]
 pub(super) struct Output {
     /// Whether to keep the bytes, which ACME does only in its last pass.
-    is_kept: bool,
+    pub(super) is_kept: bool,
     /// The end of the bytes in the pass before the last one.
     room: i64,
-    pub(super) chunks: Vec<Chunk>,
+    pub(super) record: Record,
     /// Where the next byte goes. Nothing if the program has not said yet.
     at: Option<i64>,
     program_counter: i32,
@@ -59,7 +59,7 @@ impl Output {
         Self {
             is_kept: room.is_some(),
             room: room.unwrap_or(MEMORY_SIZE),
-            chunks: Vec::new(),
+            record: Record::default(),
             at: None,
             program_counter: 0,
             statement_size: 0,
@@ -156,7 +156,18 @@ impl Output {
         self.at.unwrap_or(0)
     }
 
-    pub(super) fn write(&mut self, bytes: &[u8], location: &Location, troubles: &mut Vec<Trouble>) {
+    /// Returns the address in memory, if the program has said where it starts.
+    pub(super) fn real_address(&self) -> Option<u32> {
+        self.at.and_then(|at| u32::try_from(at).ok())
+    }
+
+    pub(super) fn write(
+        &mut self,
+        bytes: &[u8],
+        instruction: Option<Instruction<'static>>,
+        location: &Location,
+        troubles: &mut Vec<Trouble>,
+    ) {
         if bytes.is_empty() {
             return;
         }
@@ -178,19 +189,28 @@ impl Output {
         self.lowest = self.lowest.min(start);
         self.highest = self.highest.max(end - 1);
         if self.is_kept {
-            self.chunks.push(Chunk {
+            self.record.write(Chunk {
                 address: u32::try_from(start).unwrap_or(0),
                 program_counter: self.program_counter.wrapping_add(self.statement_size),
                 bytes: bytes.iter().map(|byte| byte ^ self.xor).collect(),
+                instruction,
                 location: location.clone(),
             });
         }
         self.advance(len);
     }
 
-    pub(super) fn skip(&mut self, count: i32, troubles: &mut Vec<Trouble>) {
+    pub(super) fn skip(&mut self, count: i32, location: Location, troubles: &mut Vec<Trouble>) {
         if count > 0 {
-            self.place(troubles);
+            let start = self.place(troubles);
+            if self.is_kept {
+                self.record.skip(Skip {
+                    address: u32::try_from(start).unwrap_or(0),
+                    program_counter: self.program_counter.wrapping_add(self.statement_size),
+                    size: count.unsigned_abs(),
+                    location,
+                });
+            }
             self.advance(i64::from(count));
         }
     }

@@ -6,7 +6,7 @@ use std::collections::{BTreeSet, HashMap};
 
 use host::{Assembler, Files};
 use lang198x_acme::run::{
-    File, FileRequest, Format, Host, Instruction, Message, Program, Runner, Severity,
+    Event, File, FileRequest, Format, Host, Instruction, Message, Program, Runner, Severity,
 };
 use lang198x_acme::syntax::TextRange;
 use lang198x_acme::{Cpu, Mode, Profile, Value};
@@ -353,4 +353,163 @@ fn a_host_learns_the_form_of_an_instruction() {
         ("lda".to_owned(), Cpu::W65816, Some(Mode::IndirectY), 1)
     );
     assert_eq!(last[1], ("bne".to_owned(), Cpu::Nmos6502, None, 1));
+}
+
+/// Returns one line of text for each event of a program.
+fn events(source: &str) -> Vec<String> {
+    let program = run(source);
+    assert!(program.is_accepted(), "{:?}", program.messages());
+    program
+        .events()
+        .map(|event| match event {
+            Event::Write(one) => {
+                let form = one.instruction().map_or_else(String::new, |form| {
+                    format!(" {} {:?}", form.name(), form.mode())
+                });
+                let (at, pc) = (one.address(), one.program_counter());
+                format!("{at:x} {pc:x} write {:x?}{form}", one.bytes())
+            }
+            Event::Skip(one) => {
+                let (at, pc) = (one.address(), one.program_counter());
+                format!("{at:x} {pc:x} skip {}", one.size())
+            }
+            Event::Define(one) => {
+                let zone = one.zone().map_or_else(String::new, |zone| {
+                    format!(" in {} {:?}", zone.number(), zone.title())
+                });
+                format!(
+                    "{} = {:?} at {:x?}{zone}",
+                    one.name(),
+                    one.value(),
+                    one.address()
+                )
+            }
+            other => format!("{other:?}"),
+        })
+        .collect()
+}
+
+#[test]
+fn events_are_in_the_order_of_the_program() {
+    let source = "*=$1000\nsize = 2\n!set n = 1\n!set n = 2\nsize = 2\n!for i, 1, 2 { }\n\
+        - lda end\nbne -\n!skip size\n!pseudopc $2000 {\nthere !by 1\n!skip 1\n}\nend\n";
+    let found = events(source);
+    let names: Vec<&str> = found
+        .iter()
+        .filter_map(|one| one.split_once(" = ").map(|(name, _)| name))
+        .collect();
+    assert_eq!(names, ["size", "there", "end"]);
+    let others: Vec<&str> = found
+        .iter()
+        .map(String::as_str)
+        .filter(|one| !one.contains(" = "))
+        .collect();
+    assert_eq!(
+        others,
+        [
+            "1000 1000 write [ad, 9, 10] lda Some(Absolute)",
+            "1003 1003 write [d0, fb] bne None",
+            "1005 1005 skip 2",
+            "1007 2000 write [1]",
+            "1008 2001 skip 1",
+        ]
+    );
+    assert!(
+        found
+            .iter()
+            .any(|one| one.starts_with("there") && one.contains("at Some(1007)"))
+    );
+    assert!(
+        found
+            .iter()
+            .any(|one| one.starts_with("end") && one.contains("at Some(1009)"))
+    );
+    assert!(
+        found
+            .iter()
+            .any(|one| one.starts_with("size") && one.contains("at None"))
+    );
+}
+
+#[test]
+fn a_local_name_has_a_zone() {
+    let source = "*=$1000\n.a nop\n!zone\n.a nop\n!zone one {\n.a nop\n}\n.b nop\n\
+        !macro m { .a nop }\n+m\nmain nop\n@c nop\n";
+    let program = run(source);
+    let zones: Vec<(&str, u32, Option<&str>)> = program
+        .events()
+        .filter_map(|event| match event {
+            Event::Define(one) => {
+                let zone = one.zone()?;
+                Some((one.name(), zone.number(), zone.title()))
+            }
+            _ => None,
+        })
+        .collect();
+    assert_eq!(
+        zones,
+        [
+            (".a", 0, None),
+            (".a", 1, None),
+            (".a", 2, Some("one")),
+            (".b", 1, None),
+            (".a", 3, Some("m")),
+            ("@c", 2, Some("main")),
+        ]
+    );
+}
+
+#[test]
+fn a_place_in_a_macro_says_which_one() {
+    let source = "*=$1000\n!macro in { nop }\n!macro out { +in }\n+out\n";
+    let program = run(source);
+    let [chunk] = program.chunks() else {
+        panic!("{:?}", program.chunks());
+    };
+    let inner = chunk.location().macro_use().expect("a macro");
+    let outer = inner.location().macro_use().expect("another macro");
+    assert_eq!((inner.name(), outer.name()), ("in", "out"));
+    assert_eq!(
+        text_at(source, inner.definition().range()),
+        "!macro in { nop }"
+    );
+    assert_eq!(text_at(source, outer.location().range()), "+out");
+    assert_eq!(outer.location().macro_use(), None);
+}
+
+#[test]
+fn a_host_learns_what_asks_for_a_file() {
+    struct Asks(Vec<(String, bool, String)>, &'static str);
+    impl Host for Asks {
+        fn opcode(&mut self, _: &Instruction<'_>) -> Option<Vec<u8>> {
+            None
+        }
+        fn read(&mut self, request: &FileRequest<'_>) -> Option<File> {
+            let place = text_at(self.1, request.range()).to_owned();
+            self.0
+                .push((request.name().to_owned(), request.is_source(), place));
+            Some(File::new(request.name(), "; nothing"))
+        }
+    }
+    let source = "*=0\n!src \"a\"\n!bin \"a\"\n!ct \"b\"\n";
+    let mut asks = Asks(Vec::new(), source);
+    let _ = Runner::new(Profile::ACME_0_97).run("p.a", source.as_bytes(), &mut asks);
+    let found: Vec<(&str, bool, &str)> = asks
+        .0
+        .iter()
+        .map(|(name, is_source, place)| (name.as_str(), *is_source, place.as_str()))
+        .collect();
+    assert_eq!(
+        found,
+        [
+            ("a", true, "!src \"a\""),
+            ("a", false, "!bin \"a\""),
+            ("b", false, "!ct \"b\""),
+        ]
+    );
+}
+
+#[test]
+fn a_refused_program_has_no_events() {
+    assert_eq!(run("*=$1000\na nop\n!by 300\n").events().count(), 0);
 }
