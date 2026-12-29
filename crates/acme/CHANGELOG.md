@@ -6,6 +6,12 @@ All notable changes to `lang198x-acme` are recorded here. The format is based on
 
 ## [Unreleased]
 
+## [0.1.3](https://github.com/lang198x/acme/compare/lang198x-acme-v0.1.2...lang198x-acme-v0.1.3) - 2026-12-29
+
+### Added
+
+- list what a program does, in order
+
 ## [0.1.2](https://github.com/lang198x/acme/compare/lang198x-acme-v0.1.1...lang198x-acme-v0.1.2) - 2026-12-29
 
 ### Added
