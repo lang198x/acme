@@ -1,0 +1,6 @@
+!cpu 65816
+!macro move from, ~to {
+	lda+2 (from,x)
+	sta [to],y ; copy
+}
++move $12, ~.there

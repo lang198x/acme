@@ -1,0 +1,5 @@
+!ct pet { !text "a\nb", [1, 2][0] }
+*= $c000, overlay
+!hex 00 1f
+!eof
+}
