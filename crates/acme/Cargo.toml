@@ -2,8 +2,6 @@
 name = "lang198x-acme"
 description = "Reads source for the ACME cross-assembler, for Lang198x."
 version = "0.1.0"
-# Nothing to publish yet. The first release removes this line.
-publish = false
 edition.workspace = true
 license.workspace = true
 repository.workspace = true

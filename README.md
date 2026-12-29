@@ -24,6 +24,8 @@ To check programs from the command line:
 cargo run --example check -- program.a
 ```
 
+To use it in a Rust project, run `cargo add lang198x-acme`.
+
 ## What it knows
 
 It follows ACME 0.97 at revision 448, with its default options, and all ten of its
