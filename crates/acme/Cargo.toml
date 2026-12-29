@@ -1,7 +1,7 @@
 [package]
 name = "lang198x-acme"
 description = "Reads source for the ACME cross-assembler, for Lang198x."
-version = "0.1.3"
+version = "0.1.4"
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
