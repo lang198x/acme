@@ -142,7 +142,12 @@ impl<'t> Parser<'t> {
                     self.invalid(from, self.at, "This is only for macros");
                 }
             }
-            PseudoOp::EndOfFile => {}
+            PseudoOp::EndOfFile => {
+                // ACME reads nothing after this statement, not even a stray `}`.
+                if self.next() != Some('}') {
+                    self.end()?;
+                }
+            }
             PseudoOp::Macro => self.macro_definition()?,
             PseudoOp::For => self.for_loop()?,
             PseudoOp::Do => {
