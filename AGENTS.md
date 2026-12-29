@@ -20,7 +20,7 @@ Two records bind it:
   in the middle of a file.
 - **ACME's tables may be copied,** because it is GPL 2.0 or later. Say so where you do.
 - **The tree holds one file, exactly as written.** Macros, loops and `!source` are not
-  followed, and no value is worked out. A later layer does that.
+  followed, and no value is worked out. `evaluate` does that, for one expression at a time.
 - **Unknown is not an error.** What depends on a value, a macro or another file is reported
   as unknown.
 - **Parsing never fails and no input panics.**

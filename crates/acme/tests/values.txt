@@ -1,0 +1,1314 @@
+value	1<<31	ok	0 0 0	-	None	None	-2147483648 (0xffffffff80000000)
+value	1<<32	ok	0 0 0	1	False	True	1 (0x1)
+value	1<<33	ok	0 0 0	1	False	True	2 (0x2)
+value	1<<-1	ok	0 0 0	-	None	None	-2147483648 (0xffffffff80000000)
+value	5<<100	ok	0 0 0	1	False	True	80 (0x50)
+value	-8>>32	ok	0 0 0	-	None	True	-8 (0xfffffffffffffff8)
+value	-8>>33	ok	0 0 0	-	None	True	-4 (0xfffffffffffffffc)
+value	-8>>-1	ok	0 0 0	-	None	True	-1 (0xffffffffffffffff)
+value	8>>32	ok	0 0 0	1	False	True	8 (0x8)
+value	8>>>32	ok	0 0 0	1	False	True	8 (0x8)
+value	-1>>>33	ok	0 0 0	-	None	None	2147483647 (0x7fffffff)
+value	-1>>>-1	ok	0 0 0	1	False	True	1 (0x1)
+value	int(3000000000.0)	ok	0 0 0	-	None	None	-1294967296 (0xffffffffb2d05e00)
+value	int(-3000000000.0)	ok	0 0 0	-	None	None	1294967296 (0x4d2fa200)
+value	int(1e3)	refused
+value	int(2.0^40)	ok	0 0 0	-	None	None	2147483647 (0x7fffffff)
+value	int(0.0^-1)	ok	0 0 0	-	None	None	2147483647 (0x7fffffff)
+value	int(-(0.0^-1))	ok	0 0 0	-	None	None	-2147483648 (0xffffffff80000000)
+value	int((-1.0)^0.5)	ok	0 0 0	1	False	True	0 (0x0)
+value	(-2147483647-1)/-1	ok	0 0 0	-	None	None	-2147483648 (0xffffffff80000000)
+value	(-2147483647-1)%-1	ok	0 0 0	1	False	True	0 (0x0)
+value	4000000000	ok	0 0 0	-	None	None	-294967296 (0xffffffffee6b2800)
+value	99999999999	ok	0 0 0	-	None	None	1215752191 (0x4876e7ff)
+value	4294967295.0	ok	0 0 0	-	None	True	-1
+value	3000000000.5	ok	0 0 0	-	None	None	-1294967295.5
+value	2.5<<1	ok	0 0 0	1	False	True	5
+value	2.5<<-1	ok	0 0 0	1	False	True	1.25
+value	2.5>>1	ok	0 0 0	1	False	True	1.25
+value	2.5>>31	ok	0 0 0	1	False	True	-1.16415321826934814453125e-09
+value	2.5>>32	ok	0 0 0	1	False	True	2.5
+value	2.5>>33	ok	0 0 0	1	False	True	1.25
+value	2.5>>-1	ok	0 0 0	1	False	True	-1.16415321826934814453125e-09
+value	2.5>>>1	ok	0 1 0	1	False	True	1 (0x1)
+value	2.5&1	ok	0 1 0	1	False	True	0 (0x0)
+value	5%2.5	ok	0 0 0	1	False	True	1 (0x1)
+value	5.5%2	ok	0 0 0	1	False	True	1 (0x1)
+value	7.9 div 2	ok	0 0 0	1	False	True	3 (0x3)
+value	-7/2	ok	0 0 0	-	None	True	-3 (0xfffffffffffffffd)
+value	-7%3	ok	0 0 0	-	None	True	-1 (0xffffffffffffffff)
+value	7/-2.0	ok	0 0 0	-	None	True	-3.5
+value	0.0/0	refused
+value	1/0	refused
+value	1.0/0	refused
+value	1%0	refused
+value	1 div 0	refused
+value	1.0 div 0	refused
+value	2^-1	refused
+value	2^-1.0	ok	0 0 0	1	False	True	0.5
+value	2.0^-1	ok	0 0 0	1	False	True	0.5
+value	-2^2	ok	0 0 0	-	None	True	-4 (0xfffffffffffffffc)
+value	2^3^2	ok	0 0 0	2	False	None	512 (0x200)
+value	hex(-1)	ok	0 0 0	-	None	None	ffffffffffffffff
+value	hex(255)	ok	0 0 0	-	None	None	ff
+value	dec(-5)	ok	0 0 0	-	None	None	-5
+value	dec(1.5)	refused
+value	hex(1.5)	refused
+value	sin(1)	ok	0 0 0	1	False	True	0.841470984807896504875657228695
+value	cos(1)	ok	0 0 0	1	False	True	0.540302305868139765010482733487
+value	tan(1)	ok	0 0 0	1	False	True	1.5574077246549020703270116428
+value	arcsin(1)	ok	0 0 0	1	False	True	1.57079632679489655799898173427
+value	arcsin(2)	refused
+value	arccos(-1)	ok	0 0 0	1	False	True	3.14159265358979311599796346854
+value	arctan(1)	ok	0 0 0	1	False	True	0.785398163397448278999490867136
+value	sin("a")	refused
+value	len(5)	refused
+value	len([1,[2,3]])	ok	0 0 0	1	False	True	2 (0x2)
+value	is_number(later)	ok	0 0 0	1	False	True	1 (0x1)
+value	[1,2]=[1,2]	ok	0 0 0	1	False	True	1 (0x1)
+value	[1,2]=[1,2.0]	ok	0 0 0	1	False	True	1 (0x1)
+value	[1,"a"]=[1,97]	ok	0 0 0	1	False	True	0 (0x0)
+value	[1]!=[2]	ok	0 0 0	1	False	True	1 (0x1)
+value	[1]<[2]	refused
+value	"a"="a"	ok	0 0 0	1	False	True	1 (0x1)
+value	"a"!="b"	ok	0 0 0	1	False	True	1 (0x1)
+value	"a"="a"+"b"	ok	0 0 0	1	False	True	0 (0x0)
+value	"a"=97	refused
+value	97="a"	refused
+value	"a"+1	refused
+value	1+"a"	refused
+value	[1]+1	refused
+value	"abc"[1]	ok	0 0 0	1	False	True	98 (0x62)
+value	"abc"[-1]	ok	0 0 0	1	False	True	99 (0x63)
+value	"abc"[3]	refused
+value	"abc"[1.9]	ok	0 0 0	1	False	True	98 (0x62)
+value	[1,2][5]	refused
+value	5[0]	refused
+value	[later,1][1]	ok	0 0 0	1	False	True	1 (0x1)
+value	[later,1]	refused
+value	later	refused
+value	addr(5)	ok	0 0 0	1	True	False	5 (0x5)
+value	addr("a")	refused
+value	not 1.5	ok	0 0 0	-	None	True	-2 (0xfffffffffffffffe)
+value	<1.5	ok	0 0 0	1	False	True	1 (0x1)
+value	<-1.5	ok	0 0 0	1	False	True	255 (0xff)
+value	>-1	ok	0 0 0	1	False	True	255 (0xff)
+value	^-1	ok	0 0 0	1	False	True	255 (0xff)
+value	-1.5	ok	0 0 0	-	None	True	-1.5
+value	-"a"	refused
+value	5 xor 3	ok	0 0 0	1	False	True	6 (0x6)
+value	5 eor 3	ok	0 0 1	1	False	True	6 (0x6)
+value	5.5 xor 3	ok	0 1 0	1	False	True	6 (0x6)
+value	int("a")	refused
+value	float(5)	ok	0 0 0	1	False	True	5
+value	float(5)/2	ok	0 0 0	1	False	True	2.5
+value	int(-1.9)	ok	0 0 0	-	None	True	-1 (0xffffffffffffffff)
+value	0.1+0.2	ok	0 0 0	1	False	True	0.300000000000000044408920985006
+value	1/3	ok	0 0 0	1	False	True	0 (0x0)
+value	1.0/3	ok	0 0 0	1	False	True	0.333333333333333314829616256247
+value	10000000000.0	ok	0 0 0	-	None	None	1410065408
+value	1.	ok	0 0 0	1	False	True	1
+value	.5	ok	0 0 0	1	False	True	0.5
+value	%2	refused
+value	%	refused
+value	$	refused
+value	$123456789	ok	0 0 0	-	None	None	591751049 (0x23456789)
+value	&777	ok	0 0 0	2	False	None	511 (0x1ff)
+value	&8	refused
+value	0x1F	ok	0 0 0	1	False	True	31 (0x1f)
+value	0b101	ok	1 0 0	1	False	True	5 (0x5)
+value	0b	refused
+value	0x	refused
+value	'a'	ok	0 0 0	1	False	True	97 (0x61)
+value	'ab'	refused
+value	''	refused
+value	"\later"	refused
+value	"\x4"	refused
+value	"\xzz"	refused
+value	"\x41"	ok	0 0 0	1	False	True	A
+value	1.5=1.5	ok	0 0 0	1	False	True	1 (0x1)
+value	1=1.0	ok	0 0 0	1	False	True	1 (0x1)
+value	2>1.5	ok	0 0 0	1	False	True	1 (0x1)
+value	2><1	ok	0 0 0	1	False	True	1 (0x1)
+value	5 and 3.7	ok	0 1 0	1	False	True	1 (0x1)
+value	3.0*2	ok	0 0 0	1	False	True	6
+value	-0.0	ok	0 0 0	1	False	True	-0
+value	2.0^0.5	ok	0 0 0	1	False	True	1.41421356237309514547462185874
+value	7.5/2.5	ok	0 0 0	1	False	True	3
+value	7.5 div 2.4	ok	0 0 0	1	False	True	3 (0x3)
+value	"a\tb" >>> (0b1111)	refused
+value	(%0000000000000001) <> (1.5)	ok	0 0 0	1	False	True	1 (0x1)
+value	(2147483648.5)	ok	0 0 0	-	None	None	-2147483647.5
+value	0b1111 XOR "a\tb"	refused
+value	>[2, '\x41'] | (%101) >>> 2147483647 lsl 1	refused
+value	(31 >>> 100.75)	ok	0 1 0	1	False	True	1 (0x1)
+value	'a'	ok	0 0 0	1	False	True	97 (0x61)
+value	&17	ok	0 0 0	1	False	True	15 (0xf)
+value	&17	ok	0 0 0	1	False	True	15 (0xf)
+value	2	ok	0 0 0	1	False	True	2 (0x2)
+value	(arccos(later) - 2.0)	refused
+value	"\x41"[$ffffffff <> ["a", [2, 3]]]	refused
+value	is_list((.25 >> half))	ok	0 0 0	1	False	True	0 (0x0)
+value	&17 | %101 XOR $ffffffff | %1010	ok	1 0 0	3	False	True	-1 (0xffffffffffffffff)
+value	('\x41')	ok	0 0 0	1	False	True	65 (0x41)
+value	[2147483648.5, 4096]	ok	0 0 0	-	None	None	[-2147483647.5, 4096 (0x1000)]
+value	--1 = 33	ok	0 0 0	1	False	True	0 (0x0)
+value	('Z' == $001234)	ok	0 0 0	1	False	True	0 (0x0)
+value	cos(65536) > dec(2)	refused
+value	^'Z' % 2147483648.5	ok	0 0 0	1	False	True	0 (0x0)
+value	<100.75 << "abc" > list	refused
+value	"a\tb"[*] mod (2147483647 / $0012)	refused
+value	word	ok	0 0 0	-	None	None	abc
+value	is_string(256 > 1)	ok	0 0 0	1	False	True	0 (0x0)
+value	"a"	ok	0 0 0	1	False	True	a
+value	list	ok	0 0 0	-	None	None	[1 (0x1), x, 2.5]
+value	-256 ASL 33 DIV hex(3)	refused
+value	$001234 DIV 3 <= 7	ok	0 0 0	1	False	True	0 (0x0)
+value	int(256)	ok	0 0 0	2	False	None	256 (0x100)
+value	%101	ok	1 0 0	1	False	True	5 (0x5)
+value	3. & 8 >< 2.0 ASR 1000000000.0	ok	0 1 0	1	False	True	1 (0x1)
+value	&17 >> 1	ok	0 0 0	1	False	True	7 (0x7)
+value	(&0017) != $001234	ok	0 0 0	1	False	True	1 (0x1)
+value	here	ok	0 0 0	2	True	None	4096 (0x1000)
+value	((0 - %101))	ok	1 0 0	-	None	True	-5 (0xfffffffffffffffb)
+value	1 lsl 1	ok	0 0 0	1	False	True	2 (0x2)
+value	(list)	ok	0 0 0	-	None	None	[1 (0x1), x, 2.5]
+value	-["a", [2, 3]][31]	refused
+value	address(4096)	ok	0 0 0	2	True	None	4096 (0x1000)
+value	1000000000.0 != [1, 2.5]	refused
+value	is_string([word DIV 100.75, 255 ^ "abc"])	refused
+value	&777777 >>> 33	ok	0 0 0	3	False	None	131071 (0x1ffff)
+value	2147483647	ok	0 0 0	-	None	None	2147483647 (0x7fffffff)
+value	(arccos($12))	refused
+value	!255 | five lsl word * here	refused
+value	-'\x41' >> 4294967295 lsl arccos('\x41')	refused
+value	arccos(4096)	refused
+value	32	ok	0 0 0	1	False	True	32 (0x20)
+value	&777777 + 0	ok	0 0 0	3	False	None	262143 (0x3ffff)
+value	wide == 2.0 >< '\n'	ok	0 0 0	1	False	True	0 (0x0)
+value	1.5 DIV %..##	ok	0 0 0	1	False	True	0 (0x0)
+value	((*)) eor ['\n' = half, ('Z')]	refused
+value	dec("abc") <= is_string(0x1f)	refused
+value	NOT *	ok	0 0 0	-	None	None	-4097 (0xffffffffffffefff)
+value	.25 != .25 != is_list(7) eor ""[32] ASL five <> wide	refused
+value	65535 >< 4294967295 ASR &777777	ok	0 0 0	1	False	True	1 (0x1)
+value	arctan(($1234)) + hex('a')	refused
+value	NOT 'a'	ok	0 0 0	-	None	True	-98 (0xffffffffffffff9e)
+value	!'Z' + ['\n', sin(3)]	refused
+value	$ffffffff XOR five DIV 123456.789	ok	0 0 0	3	False	True	-1 (0xffffffffffffffff)
+value	(65536)	ok	0 0 0	3	False	None	65536 (0x10000)
+value	is_string($001234)	ok	0 0 0	1	False	True	0 (0x0)
+value	>256	ok	0 0 0	1	False	True	1 (0x1)
+value	($1234 <> five) << %..## >> %0000000000000001 ^ [%..##, 65535]	refused
+value	1 <= &777777	ok	0 0 0	1	False	True	1 (0x1)
+value	&777777	ok	0 0 0	3	False	None	262143 (0x3ffff)
+value	(%0000000000000001) | "abc" == 256	refused
+value	here mod ["a", [2, 3]]	refused
+value	%1010 * &0017 << 8 - 0b1111	ok	0 0 0	-	None	None	738197504 (0x2c000000)
+value	[1][%1010] ^ [123456.789, $0012]	refused
+value	$ffffffff	ok	0 0 0	3	False	True	-1 (0xffffffffffffffff)
+value	((4096)) ^ 0b1111 eor .25 % NOT []	refused
+value	-31	ok	0 0 0	-	None	True	-31 (0xffffffffffffffe1)
+value	address(&777777) & %..## == 31	ok	0 0 0	1	True	False	0 (0x0)
+value	'Z'	ok	0 0 0	1	False	True	90 (0x5a)
+value	'Z' >> []	refused
+value	[123456.789 < "abc", 32 << 31]	refused
+value	2147483647	ok	0 0 0	-	None	None	2147483647 (0x7fffffff)
+value	(%1010)	ok	0 0 0	1	False	True	10 (0xa)
+value	123456.789 != 0 == 7 ASL ^'Z' != 2147483648	ok	0 0 0	1	False	True	1 (0x1)
+value	65536 eor 65536	ok	0 0 1	1	False	True	0 (0x0)
+value	dec(is_string(1000000000.0))	ok	0 0 0	1	False	True	0
+value	>1 % here << wide != 2 * 255 < &17	ok	0 0 0	1	False	True	0 (0x0)
+value	<[1, 2.5] lsl [["a", [2, 3]], %..##]	refused
+value	$1234 + "\x41" >= 255	refused
+value	0x1f >= [1, 2.5]	refused
+value	$ffffffff < 31	ok	0 0 0	1	False	True	1 (0x1)
+value	($ffffffff) OR 'a'	ok	0 0 0	3	False	True	-1 (0xffffffffffffffff)
+value	arcsin([&17, 3.])	refused
+value	0x1f > 123456.789 >< 4096 / 3.	ok	0 0 0	1	False	True	1 (0x1)
+value	1.5 - 1.5 >= 2147483648.5 | 100.75	ok	0 1 0	1	False	True	101 (0x65)
+value	$12 - %..##	ok	0 0 0	1	False	True	15 (0xf)
+value	dec(cos(["a", [2, 3]]) % [1, 2.5] - $0012)	refused
+value	"abc"[five AND 32] = -[&0017, $12]	refused
+value	255 OR 0x1f	ok	0 0 0	1	False	True	255 (0xff)
+value	(*)	ok	0 0 0	2	True	None	4096 (0x1000)
+value	(1.5) >>> [31, 1]	refused
+value	33	ok	0 0 0	1	False	True	33 (0x21)
+value	int(addr(later)) < half != wide >= &17 % &777777	refused
+value	cos(256) & 123456.789 / 4096 & %0000000000000001	ok	0 2 0	2	False	True	0 (0x0)
+value	-$001234 < $001234	ok	0 0 0	1	False	True	1 (0x1)
+value	(here = $ffffffff)	ok	0 0 0	1	False	True	0 (0x0)
+value	here < list[$12]	refused
+value	list * later * $0012 << %101	refused
+value	32 < %..## <> %..##	ok	0 0 0	1	False	True	1 (0x1)
+value	float(%..## << 8)	ok	0 0 0	2	False	None	768
+value	$001234 ASL here > !32	ok	0 0 0	1	False	True	1 (0x1)
+value	3. & ^%1010 >< ["a", [2, 3]] AND .25	refused
+value	[] == wide	refused
+value	len(31)	refused
+value	(arcsin(%0000000000000001))	ok	0 0 0	2	False	True	1.57079632679489655799898173427
+value	.25	ok	0 0 0	1	False	True	0.25
+value	0b1111 OR ^0x1f	ok	0 0 0	1	False	True	15 (0xf)
+value	2.0 DIV $001234 AND tan($1234)	ok	0 1 0	3	False	True	0 (0x0)
+value	cos("a") - is_list(*)	refused
+value	3 ^ 2147483647 ^ $ffffffff < $1234	refused
+value	(123456.789) < 123456.789 = 'a'	ok	0 0 0	1	False	True	0 (0x0)
+value	0x1f	ok	0 0 0	1	False	True	31 (0x1f)
+value	1.5	ok	0 0 0	1	False	True	1.5
+value	(>later % -here)	refused
+value	$1234	ok	0 0 0	2	False	None	4660 (0x1234)
+value	(is_number('a') = 3. ASR '\x41')	ok	0 0 0	1	False	True	0 (0x0)
+value	list[wide & %..##]	refused
+value	(32) >< "a\tb" LSR 65535	refused
+value	0b1111	ok	0 0 0	1	False	True	15 (0xf)
+value	(32) OR len($12)	refused
+value	%..## ^ '\x41' == [1] eor %1010	refused
+value	*	ok	0 0 0	2	True	None	4096 (0x1000)
+value	[1, 2.5] OR 2	refused
+value	.25 >>> &0017 << "abc" + 'a' & !here >= 'a'	refused
+value	0.5 >= 32 / 4294967295 % '\x41'	ok	0 0 0	1	False	True	1 (0x1)
+value	(half)	ok	0 0 0	1	False	True	2.5
+value	(7 + 256) ASL $001234	ok	0 0 0	-	None	None	275775488 (0x10700000)
+value	%101	ok	1 0 0	1	False	True	5 (0x5)
+value	>'a'	ok	0 0 0	1	False	True	0 (0x0)
+value	256 & $001234 = 2147483648	ok	0 0 0	1	False	True	0 (0x0)
+value	$ffffffff	ok	0 0 0	3	False	True	-1 (0xffffffffffffffff)
+value	123456.789 > "abc" LSR 4096 = 31	refused
+value	later LSR 7 eor 2147483648	refused
+value	1000000000.0	ok	0 0 0	-	None	None	1000000000
+value	0b1111	ok	0 0 0	1	False	True	15 (0xf)
+value	$1234	ok	0 0 0	2	False	None	4660 (0x1234)
+value	--8 DIV (2147483648) eor 1.5	ok	0 1 1	1	False	True	1 (0x1)
+value	(.25)	ok	0 0 0	1	False	True	0.25
+value	8 mod 3.	ok	0 0 0	1	False	True	2 (0x2)
+value	len(4294967295) >>> NOT 'Z' <> >3 | later	refused
+value	"a\tb" & "\x41" >>> here <> here	refused
+value	123456.789	ok	0 0 0	3	False	None	123456.789000000004307366907597
+value	(%0000000000000001)	ok	0 0 0	2	False	True	1 (0x1)
+value	3 << 1 / [] ASR .25 >= $0012	refused
+value	is_string(""[&0017])	refused
+value	arccos($ffffffff) lsl [1, 2.5] >> %101 ASL arcsin(3.) ASL 3. = 'Z'	refused
+value	arccos(-$0012)	refused
+value	32 ASR 2.0 OR 1.5 != ""	refused
+value	"a\tb"	ok	0 0 0	-	None	None	a\tb
+value	--100.75 != $001234	ok	0 0 0	1	False	True	1 (0x1)
+value	123456.789 DIV $0012 < half	ok	0 0 0	1	False	True	0 (0x0)
+value	0b1111 + 0x1f eor %..##	ok	0 0 1	1	False	True	45 (0x2d)
+value	half / 2.0 == (4294967295)	ok	0 0 0	1	False	True	0 (0x0)
+value	$ffffffff <> []	refused
+value	&777777	ok	0 0 0	3	False	None	262143 (0x3ffff)
+value	--&0017	ok	0 0 0	2	False	True	15 (0xf)
+value	'\n'	ok	0 0 0	1	False	True	10 (0xa)
+value	$ffffffff < half	ok	0 0 0	1	False	True	1 (0x1)
+value	word	ok	0 0 0	-	None	None	abc
+value	$001234 XOR 65535 > 2147483648.5 < %1010	ok	0 0 0	3	False	None	4661 (0x1235)
+value	($1234)	ok	0 0 0	2	False	None	4660 (0x1234)
+value	2.0	ok	0 0 0	1	False	True	2
+value	$001234 DIV * >< %101 > %0000000000000001	ok	1 0 0	1	False	True	0 (0x0)
+value	is_number(&777777)	ok	0 0 0	1	False	True	1 (0x1)
+value	(123456.789)	ok	0 0 0	3	False	None	123456.789000000004307366907597
+value	wide * $1234 XOR int(%0000000000000001)	ok	0 0 0	2	False	None	32621 (0x7f6d)
+value	100.75 AND later OR [$0012, 1.5]	refused
+value	0.5	ok	0 0 0	1	False	True	0.5
+value	len(0x1f)	refused
+value	[1][%..## ^ 0] ^ 31	refused
+value	3 == '\x41' != 2147483648	ok	0 0 0	1	False	True	0 (0x0)
+value	five LSR 1 * 1000000000.0	ok	0 1 0	1	False	True	5 (0x5)
+value	[] ASR five >< &0017 ^ %..##	refused
+value	addr(is_number(%101))	ok	1 0 0	1	True	False	1 (0x1)
+value	(wide >>> 0.5)	ok	0 1 0	2	False	True	7 (0x7)
+value	*	ok	0 0 0	2	True	None	4096 (0x1000)
+value	cos(>>65536)	ok	0 0 0	1	False	True	1
+value	(^4294967295 != %101 AND 255)	ok	1 0 0	1	False	True	1 (0x1)
+value	"" ASL five	refused
+value	((2147483648.5) OR "a" + 100.75)	refused
+value	address([^1000000000.0, 4096 OR *])	refused
+value	(0b1111) & 0 == (is_string(%0000000000000001))	ok	0 0 0	1	False	True	1 (0x1)
+value	<(65535 / here)	ok	0 0 0	1	False	True	15 (0xf)
+value	is_number(2147483648) % &17 + 100.75	ok	0 0 0	1	False	True	101.75
+value	((2.0))	ok	0 0 0	1	False	True	2
+value	31 DIV &17	ok	0 0 0	1	False	True	2 (0x2)
+value	7	ok	0 0 0	1	False	True	7 (0x7)
+value	(cos(%1010))	ok	0 0 0	1	False	True	-0.839071529076452438111743958871
+value	sin(0.5)	ok	0 0 0	1	False	True	0.479425538604203005377257795772
+value	($1234) AND <256	ok	0 0 0	1	False	True	0 (0x0)
+value	31 ASR 3.	ok	0 0 0	1	False	True	3 (0x3)
+value	(8 / 2147483648)	ok	0 0 0	1	False	True	0 (0x0)
+value	["a", [2, 3]][(1.5 + &17)]	refused
+value	&17	ok	0 0 0	1	False	True	15 (0xf)
+value	"a"	ok	0 0 0	1	False	True	a
+value	--five - "" == %1010	refused
+value	'\x41' lsl []	refused
+value	(65536 = 2147483648.5 > 4294967295 OR 0.5)	ok	0 1 0	1	False	True	0 (0x0)
+value	here >> '\x41'	ok	0 0 0	2	False	None	2048 (0x800)
+value	([1, 2.5]) AND --'\x41'	refused
+value	wide eor %0000000000000001	ok	0 0 1	2	False	True	6 (0x6)
+value	[] == wide >>> int(&0017) / (100.75 lsl 256)	refused
+value	($0012 & 33 | address(%101))	ok	1 0 0	2	True	False	5 (0x5)
+value	is_string(!>31)	ok	0 0 0	1	False	True	0 (0x0)
+value	('\x41') AND word != $1234	refused
+value	(*)	ok	0 0 0	2	True	None	4096 (0x1000)
+value	[] * []	refused
+value	^%101 % 3.	ok	1 0 0	1	False	True	0 (0x0)
+value	2147483648 == $001234 <> 7 >> five * <[1, 2.5] >> 4096 != 4096	refused
+value	31 ASR 7 ^ arcsin("abc")	refused
+value	["a", [2, 3]][65535 * [1]]	refused
+value	$1234 == %..##	ok	0 0 0	1	False	True	0 (0x0)
+value	"a" XOR 65535 < (100.75)	refused
+value	((0b1111))	ok	0 0 0	1	False	True	15 (0xf)
+value	255 >>> 1000000000.0	ok	0 1 0	1	False	True	255 (0xff)
+value	arctan(123456.789)	ok	0 0 0	1	False	True	1.57078822679482299484732266137
+value	(word[65536 ASR &0017])	ok	0 0 0	1	False	True	99 (0x63)
+value	!4294967295	ok	0 0 0	1	False	True	0 (0x0)
+value	addr($001234)	ok	0 0 0	3	True	None	4660 (0x1234)
+value	"a" % 1.5 >>> (2147483648)	refused
+value	((%101))	ok	1 0 0	1	False	True	5 (0x5)
+value	[1, 33] >< ^&777777	refused
+value	65536 & 123456.789 OR '\x41' < 0.5 ASL [1, $001234] < 4294967295 = []	refused
+value	3 >= 'Z' << 0b1111	ok	0 0 0	1	False	True	0 (0x0)
+value	3.	ok	0 0 0	1	False	True	3
+value	%101 & 'a' / .25 AND 65535 <> * & 0 == 8	ok	1 1 0	1	False	True	0 (0x0)
+value	>sin(32)	ok	0 0 0	1	False	True	0 (0x0)
+value	tan(0.5 == 2.0)	ok	0 0 0	1	False	True	0
+value	is_number(five) LSR <'a'	ok	0 0 0	1	False	True	0 (0x0)
+value	("a\tb" OR &0017)	refused
+value	dec(wide - 32) < %..##	refused
+value	(65536 LSR $1234) OR >%1010 <= *	ok	0 0 0	1	False	True	1 (0x1)
+value	tan(half)	ok	0 0 0	1	False	True	-0.747022297238660204499183237203
+value	(0b1111 XOR %101)	ok	1 0 0	1	False	True	10 (0xa)
+value	4294967295 ASR %101	ok	1 0 0	-	None	True	-1 (0xffffffffffffffff)
+value	![]	refused
+value	("a\tb")	ok	0 0 0	-	None	None	a\tb
+value	0	ok	0 0 0	1	False	True	0 (0x0)
+value	(3. lsl 2147483648.5)	ok	0 0 0	1	False	True	0
+value	2.0 = 0	ok	0 0 0	1	False	True	0 (0x0)
+value	($1234) & 1.5 ASL %1010	ok	0 1 0	2	False	None	512 (0x200)
+value	65536 > 65535 >= 1.5 <> .25	ok	0 0 0	1	False	True	1 (0x1)
+value	[3., 'Z']	ok	0 0 0	-	None	None	[3, 90 (0x5a)]
+value	("\x41") DIV %101 << 0b1111	refused
+value	3 eor 1.5	ok	0 1 1	1	False	True	2 (0x2)
+value	&0017 <> "\x41" LSR [wide, 1000000000.0] >>> 31 <= [1, 2.5]	refused
+value	^hex(2.0)	refused
+value	(65535 LSR [1, 2.5])	refused
+value	("abc" ASL 8 mod here)	refused
+value	>five ASL (1000000000.0)	ok	0 0 0	1	False	True	0 (0x0)
+value	31 == wide	ok	0 0 0	1	False	True	0 (0x0)
+value	float(.25) | --2.0	ok	0 2 0	1	False	True	2 (0x2)
+value	31	ok	0 0 0	1	False	True	31 (0x1f)
+value	255 OR ["a", [2, 3]]	refused
+value	(%..##) lsl [][31]	refused
+value	[65535, five & 1.5]	ok	0 1 0	-	None	None	[65535 (0xffff), 1 (0x1)]
+value	256	ok	0 0 0	2	False	None	256 (0x100)
+value	-2.0 DIV 65535 = %101	ok	1 0 0	1	False	True	0 (0x0)
+value	[1, 2.5][[] ASR 65536]	refused
+value	tan(cos(cos($1234)))	ok	0 0 0	1	False	True	1.1741545815186626988690932194
+value	[here, %1010] ASL 1000000000.0 OR 3.	refused
+value	8 != 33	ok	0 0 0	1	False	True	1 (0x1)
+value	"abc"	ok	0 0 0	-	None	None	abc
+value	"abc"[--*] < (2) < (half)	refused
+value	4096 >= .25 > * LSR 0b1111	ok	0 0 0	1	False	True	1 (0x1)
+value	2147483647	ok	0 0 0	-	None	None	2147483647 (0x7fffffff)
+value	2.0 LSR 2.0 >> is_string(here) >>> ('\n' * $1234)	ok	0 2 0	1	False	True	0 (0x0)
+value	"abc"[[1]]	refused
+value	('a' << 2147483648.5)	ok	0 0 0	1	False	True	194 (0xc2)
+value	""['Z']	refused
+value	4294967295 >>> 4096 XOR [1, 2.5]	refused
+value	is_string($ffffffff XOR 0b1111)	ok	0 0 0	1	False	True	0 (0x0)
+value	(word) ^ --later	refused
+value	"\x41" mod %..## lsl <five	refused
+value	(<&17)	ok	0 0 0	1	False	True	15 (0xf)
+value	cos([[1], %0000000000000001]) >> <half	refused
+value	here	ok	0 0 0	2	True	None	4096 (0x1000)
+value	tan($0012)	ok	0 0 0	2	False	True	-1.13731371233768685513609852933
+value	[1] >= "a\tb" eor five XOR (1) & 3 != "abc"	refused
+value	31	ok	0 0 0	1	False	True	31 (0x1f)
+value	(31 == 0 << $1234 > 100.75)	ok	0 0 0	1	False	True	0 (0x0)
+value	31 LSR 2.0 DIV 2147483647	ok	0 0 0	1	False	True	31 (0x1f)
+value	$1234	ok	0 0 0	2	False	None	4660 (0x1234)
+value	2	ok	0 0 0	1	False	True	2 (0x2)
+value	(wide) ASR ["a", [2, 3]]	refused
+value	float(arcsin((4096)))	refused
+value	(3)	ok	0 0 0	1	False	True	3 (0x3)
+value	(["a", [2, 3]] OR '\x41')	refused
+value	^>.25 % ["a", [2, 3]][arctan(1000000000.0)]	refused
+value	[arccos(%..##), %..## + 255] >> $0012 OR 0.5 | 2.0 >> "\x41"	refused
+value	4294967295 / [] LSR $0012 XOR ["a", [2, 3]]	refused
+value	(&0017) / !'\x41'	ok	0 0 0	2	False	True	0 (0x0)
+value	0.5 >< 4096	ok	0 0 0	1	False	True	1 (0x1)
+value	is_string(4096)	ok	0 0 0	1	False	True	0 (0x0)
+value	100.75 == $ffffffff	ok	0 0 0	1	False	True	0 (0x0)
+value	-(&777777) ASR %1010	ok	0 0 0	-	None	None	-256 (0xffffffffffffff00)
+value	$1234 OR wide	ok	0 0 0	2	False	None	4663 (0x1237)
+value	0 >>> .25 >< 65536	ok	0 1 0	1	False	True	1 (0x1)
+value	'a' ASR ""	refused
+value	float('\x41' << 'Z')	ok	0 0 0	-	None	None	67108864
+value	>'\n'	ok	0 0 0	1	False	True	0 (0x0)
+value	2 <= '\n'	ok	0 0 0	1	False	True	1 (0x1)
+value	'Z'	ok	0 0 0	1	False	True	90 (0x5a)
+value	here > 'Z' ASL $12	ok	0 0 0	1	False	True	0 (0x0)
+value	dec(*)	ok	0 0 0	-	None	None	4096
+value	is_number(65535 XOR 0) ASL 3 >< 8 % 123456.789 eor %101	ok	1 0 1	1	False	True	5 (0x5)
+value	('Z') * half LSR $1234	ok	0 1 0	1	False	True	0 (0x0)
+value	(0b1111) ^ 3. mod "" + --65535 / %..##	refused
+value	"abc"	ok	0 0 0	-	None	None	abc
+value	1000000000.0 >> [3., 32]	refused
+value	^65535 AND "a" >= 0.5	refused
+value	<[]	refused
+value	123456.789	ok	0 0 0	3	False	None	123456.789000000004307366907597
+value	'\x41' << 33	ok	0 0 0	1	False	True	130 (0x82)
+value	(.25) LSR 32 OR 8	ok	0 1 0	1	False	True	8 (0x8)
+value	(65536) XOR [1, 2.5]	refused
+value	'\n' AND $001234	ok	0 0 0	3	False	True	0 (0x0)
+value	[1][0 eor 7]	refused
+value	float(0.5)	ok	0 0 0	1	False	True	0.5
+value	--4096	ok	0 0 0	2	False	None	4096 (0x1000)
+value	8 > $1234	ok	0 0 0	1	False	True	0 (0x0)
+value	$1234 = 31 == cos(*) OR !wide == 255	ok	0 0 0	1	False	True	0 (0x0)
+value	$0012 / 256	ok	0 0 0	2	False	True	0 (0x0)
+value	32 ASL NOT 0x1f	ok	0 0 0	1	False	True	32 (0x20)
+value	65535	ok	0 0 0	2	False	None	65535 (0xffff)
+value	<31	ok	0 0 0	1	False	True	31 (0x1f)
+value	%0000000000000001	ok	0 0 0	2	False	True	1 (0x1)
+value	100.75	ok	0 0 0	1	False	True	100.75
+value	3	ok	0 0 0	1	False	True	3 (0x3)
+value	addr(%0000000000000001)	ok	0 0 0	2	True	False	1 (0x1)
+value	--%1010 = half LSR 7	ok	0 1 0	1	False	True	0 (0x0)
+value	33 mod --* ASL &17 >> $12	ok	0 0 0	1	False	True	4 (0x4)
+value	--2.0	ok	0 0 0	1	False	True	2
+value	"\x41" >>> five <> ""	refused
+value	&17 ^ %101 ASL 33 / 0.5	ok	1 0 0	3	False	None	3037500 (0x2e593c)
+value	.25 OR 0b1111	ok	0 1 0	1	False	True	15 (0xf)
+value	[][1 OR ""]	refused
+value	<"a\tb"	refused
+value	$001234	ok	0 0 0	3	False	None	4660 (0x1234)
+value	0b1111	ok	0 0 0	1	False	True	15 (0xf)
+value	NOT >arcsin(2.0)	refused
+value	$1234 ASR 256 lsl $12	ok	0 0 0	-	None	None	1221591040 (0x48d00000)
+value	arcsin('a' % $0012)	refused
+value	$1234 != half	ok	0 0 0	1	False	True	1 (0x1)
+value	(arcsin(1.5))	refused
+value	(wide) + [1, 2.5]	refused
+value	is_number(!0b1111 % %..##)	ok	0 0 0	1	False	True	1 (0x1)
+value	7 OR ["a", [2, 3]]	refused
+value	100.75 / 2.0 DIV 1.5	ok	0 0 0	1	False	True	33 (0x21)
+value	here % 0	refused
+value	%1010 eor 3. ASR &0017 >> %0000000000000001	ok	0 1 1	2	False	True	10 (0xa)
+value	&777777	ok	0 0 0	3	False	None	262143 (0x3ffff)
+value	2147483647 lsl $001234	ok	0 0 0	3	False	None	-1048576 (0xfffffffffff00000)
+value	(256)	ok	0 0 0	2	False	None	256 (0x100)
+value	100.75	ok	0 0 0	1	False	True	100.75
+value	--&0017 << 2147483648 < float(0x1f)	ok	0 0 0	1	False	True	1 (0x1)
+value	>(65535)	ok	0 0 0	1	False	True	255 (0xff)
+value	'Z' - 255 - 1000000000.0 LSR .25	ok	0 2 0	-	None	None	-1000000165 (0xffffffffc465355b)
+value	&17 AND 1000000000.0 >> 32 mod 4294967295	ok	0 1 0	1	False	True	0 (0x0)
+value	len(31) >= 'Z' = 0b1111	refused
+value	0	ok	0 0 0	1	False	True	0 (0x0)
+value	* mod 2147483648	ok	0 0 0	2	False	None	4096 (0x1000)
+value	[1]['a']	refused
+value	[0, 1.5]	ok	0 0 0	-	None	None	[0 (0x0), 1.5]
+value	[2147483648.5, &777777]	ok	0 0 0	-	None	None	[-2147483647.5, 262143 (0x3ffff)]
+value	("a"[$1234]) >< ([1, 2.5]) + 4294967295 eor [1]	refused
+value	$0012	ok	0 0 0	2	False	True	18 (0x12)
+value	0 LSR 255 >= 33 AND 4294967295	ok	0 0 0	1	False	True	0 (0x0)
+value	(($ffffffff))	ok	0 0 0	3	False	True	-1 (0xffffffffffffffff)
+value	31	ok	0 0 0	1	False	True	31 (0x1f)
+value	&0017 ASR 255 > * == 3.	ok	0 0 0	1	False	True	0 (0x0)
+value	arctan(2147483648.5)	ok	0 0 0	-	None	True	-1.57079632632923527069124247646
+value	NOT !1000000000.0	ok	0 0 0	-	None	None	1000000000 (0x3b9aca00)
+value	2147483647 | 2147483647	ok	0 0 0	-	None	None	2147483647 (0x7fffffff)
+value	(2.0) << wide ASL &0017	ok	0 0 0	-	None	None	8388608
+value	1.5 <= 0	ok	0 0 0	1	False	True	0 (0x0)
+value	<0	ok	0 0 0	1	False	True	0 (0x0)
+value	^0b1111	ok	0 0 0	1	False	True	0 (0x0)
+value	dec(8)	ok	0 0 0	1	False	True	8
+value	is_string(is_string(%1010))	ok	0 0 0	1	False	True	0 (0x0)
+value	%101 >>> $0012 <> "a\tb" != 2.0	refused
+value	--7 OR "a\tb"	refused
+value	^%0000000000000001 ASR '\x41' >> $1234	ok	0 0 0	1	False	True	0 (0x0)
+value	('a' lsl 'a')	ok	0 0 0	1	False	True	194 (0xc2)
+value	NOT -256 DIV 3	ok	0 0 0	1	False	True	85 (0x55)
+value	float($ffffffff) % float("abc")	refused
+value	address(2147483648 AND [1])	refused
+value	255 & five >< "\x41"[256]	refused
+value	&17	ok	0 0 0	1	False	True	15 (0xf)
+value	33	ok	0 0 0	1	False	True	33 (0x21)
+value	["\x41" = 2.0 XOR >2147483647, ($1234 OR 33)]	refused
+value	(*)	ok	0 0 0	2	True	None	4096 (0x1000)
+value	[1]	ok	0 0 0	-	None	None	[1 (0x1)]
+value	(['\n', %1010] <= 31 * 3)	refused
+value	is_number(arctan(['\n', 2147483647]))	refused
+value	'\n' mod $1234 <> $12 XOR 4096	ok	0 0 0	2	False	None	4097 (0x1001)
+value	(2 | '\n' >>> 8 & 0x1f)	ok	0 0 0	1	False	True	2 (0x2)
+value	""[%0000000000000001]	refused
+value	-int($ffffffff) AND arccos(32)	refused
+value	[.25, 2.0] >> here >= 33	refused
+value	tan('\n' > 2147483647)	ok	0 0 0	1	False	True	0
+value	100.75 DIV here << 1000000000.0	ok	0 0 0	1	False	True	0 (0x0)
+value	2.0 <> here ASL list eor ["a", [2, 3]]	refused
+value	is_number(("" / 32))	refused
+value	<'\n' XOR .25 ASL 2147483648.5	ok	0 1 0	1	False	True	10 (0xa)
+value	<&0017	ok	0 0 0	1	False	True	15 (0xf)
+value	%0000000000000001	ok	0 0 0	2	False	True	1 (0x1)
+value	7 >> $1234	ok	0 0 0	1	False	True	0 (0x0)
+value	addr($001234 >>> "a\tb") = '\x41'	refused
+value	"a" >= ["a", [2, 3]]	refused
+value	"a"[len(<8)]	refused
+value	('\n' >< $1234)	ok	0 0 0	1	False	True	1 (0x1)
+value	0.5 ^ &777777 ASL wide LSR 2147483648 lsl (&17) mod 0 ASR 2	refused
+value	(float(255))	ok	0 0 0	1	False	True	255
+value	is_string(%..##) eor 32 % 0b1111	ok	0 0 1	1	False	True	2 (0x2)
+value	'a'	ok	0 0 0	1	False	True	97 (0x61)
+value	here XOR '\n' == .25 OR $0012	ok	0 0 0	2	True	None	4114 (0x1012)
+value	%101 ASL 1.5 < list OR %101	refused
+value	1000000000.0 eor %1010	ok	0 1 1	-	None	None	1000000010 (0x3b9aca0a)
+value	123456.789 >= %..## <= .25 XOR '\x41'	ok	0 0 0	1	False	True	65 (0x41)
+value	arctan(31 != here = half)	ok	0 0 0	1	False	True	0
+value	dec($0012)	ok	0 0 0	-	None	None	18
+value	'\x41'	ok	0 0 0	1	False	True	65 (0x41)
+value	arccos(((%..##)))	refused
+value	<sin([1] OR 32)	refused
+value	256 <= &0017	ok	0 0 0	1	False	True	0 (0x0)
+value	31 | %..##	ok	0 0 0	1	False	True	31 (0x1f)
+value	2147483648 ^ 2 < list XOR >33	refused
+value	(<0)	ok	0 0 0	1	False	True	0 (0x0)
+value	$001234 * 100.75 > [65535, 0]	refused
+value	address(%1010)	ok	0 0 0	1	True	False	10 (0xa)
+value	1 ASR [1, 2.5][[1]]	refused
+value	!(1.5 - $1234)	ok	0 0 0	2	False	None	4657 (0x1231)
+value	>4294967295 / $ffffffff - "abc"[arctan($001234)]	ok	0 0 0	1	False	True	255 (0xff)
+value	8 >> "\x41" = is_string(100.75)	refused
+value	NOT dec('\n')	refused
+value	NOT 0b1111	ok	0 0 0	-	None	True	-16 (0xfffffffffffffff0)
+value	arcsin($0012)	refused
+value	1	ok	0 0 0	1	False	True	1 (0x1)
+value	(0.5) - is_list('\x41')	ok	0 0 0	1	False	True	0.5
+value	3. ^ '\x41' OR 0x1f >< is_number("\x41") AND 0.5 LSR later	refused
+value	[][arccos(word)]	refused
+value	(8 > 0.5)	ok	0 0 0	1	False	True	1 (0x1)
+value	address(-here)	ok	0 0 0	-	None	None	-4096 (0xfffffffffffff000)
+value	.25	ok	0 0 0	1	False	True	0.25
+value	hex("a") != 1.5 = 100.75	refused
+value	1000000000.0 & 2147483647 LSR is_list("") >> 'Z'	ok	0 1 0	1	False	True	0 (0x0)
+value	<&0017 <> 0.5	ok	0 0 0	1	False	True	1 (0x1)
+value	(8) XOR cos(1)	ok	0 1 0	1	False	True	8 (0x8)
+value	wide >>> &17 & 2147483647 = 7	ok	0 0 0	2	False	True	0 (0x0)
+value	256	ok	0 0 0	2	False	None	256 (0x100)
+value	arctan(NOT (100.75))	ok	0 0 0	-	None	True	-1.56089566020690795333791811572
+value	[1][["a", [2, 3]]] - .25 - ""	refused
+value	2147483648 - 123456.789 ASR %0000000000000001	ok	0 0 0	-	None	None	-1073803552.39450001716613769531
+value	[]	ok	0 0 0	-	None	None	[]
+value	2147483648.5	ok	0 0 0	-	None	None	-2147483647.5
+value	cos((4096))	ok	0 0 0	1	False	True	0.803990613485848992780802291236
+value	[1, 2.5] ^ 1	refused
+value	address(&777777 == %0000000000000001)	ok	0 0 0	1	True	False	0 (0x0)
+value	1000000000.0 lsl 1.5 >>> 65535 >>> %101 - %101 AND 65536 & 32	ok	2 1 0	1	False	True	0 (0x0)
+value	0 >< &17	ok	0 0 0	1	False	True	1 (0x1)
+value	0 OR (2147483648.5)	ok	0 1 0	-	None	None	-2147483647 (0xffffffff80000001)
+value	(&777777 / $ffffffff)	ok	0 0 0	3	False	None	-262143 (0xfffffffffffc0001)
+value	["a", [2, 3]][0.5 << 100.75]	refused
+value	--float(0x1f)	ok	0 0 0	1	False	True	31
+value	('\x41')	ok	0 0 0	1	False	True	65 (0x41)
+value	(33)	ok	0 0 0	1	False	True	33 (0x21)
+value	[1] - &777777 mod 65535 < 4096	refused
+value	$1234 DIV 3.	ok	0 0 0	2	False	None	1553 (0x611)
+value	addr(33)	ok	0 0 0	1	True	False	33 (0x21)
+value	(half)	ok	0 0 0	1	False	True	2.5
+value	'\x41' * %1010 > (7)	ok	0 0 0	1	False	True	1 (0x1)
+value	0x1f / $0012	ok	0 0 0	2	False	True	1 (0x1)
+value	0.5	ok	0 0 0	1	False	True	0.5
+value	>int(&0017)	ok	0 0 0	1	False	True	0 (0x0)
+value	arcsin(wide >> ["a", [2, 3]])	refused
+value	"\x41"[(255)] < 0 <= $12 lsl --1	refused
+value	is_list((33) AND here)	ok	0 0 0	1	False	True	0 (0x0)
+value	7 / 4294967295 eor [7, &0017]	refused
+value	([0b1111, 256])	ok	0 0 0	-	None	None	[15 (0xf), 256 (0x100)]
+value	(1000000000.0)	ok	0 0 0	-	None	None	1000000000
+value	(2 * 65536) % &0017 mod 0b1111 ^ &17 lsl 0x1f	ok	0 0 0	2	False	True	0 (0x0)
+value	is_list($12 - *)	ok	0 0 0	1	False	True	0 (0x0)
+value	([])	ok	0 0 0	-	None	None	[]
+value	33 = 255 != 0	ok	0 0 0	1	False	True	0 (0x0)
+value	^"a\tb"[$001234]	refused
+value	half - %101	ok	1 0 0	-	None	True	-2.5
+value	255 & 2147483648.5	ok	0 1 0	1	False	True	1 (0x1)
+value	(&0017)	ok	0 0 0	2	False	True	15 (0xf)
+value	$0012 & 7	ok	0 0 0	2	False	True	2 (0x2)
+value	1000000000.0 OR list / $001234 & 65535	refused
+value	3.	ok	0 0 0	1	False	True	3
+value	($0012) >>> 2147483647 <= $1234	ok	0 0 0	1	False	True	1 (0x1)
+value	tan($ffffffff) * 'Z'	ok	0 0 0	3	False	None	-140.166695218941185885341838002
+value	'Z' != 0x1f	ok	0 0 0	1	False	True	1 (0x1)
+value	(["a", [2, 3]]) ^ float(3.)	refused
+value	(100.75)	ok	0 0 0	1	False	True	100.75
+value	NOT arccos(wide)	refused
+value	(2147483648 == %1010) - [1, 2.5] > len(2147483647)	refused
+value	31 % 32	ok	0 0 0	1	False	True	31 (0x1f)
+value	%0000000000000001 eor 7	ok	0 0 1	2	False	True	6 (0x6)
+value	&17 ASR $1234	ok	0 0 0	1	False	True	0 (0x0)
+value	"\x41"[is_string(wide)]	ok	0 0 0	1	False	True	65 (0x41)
+value	[later lsl -&777777, (256 << $ffffffff)]	refused
+value	["a", [2, 3]]	ok	0 0 0	-	None	None	[a, [2 (0x2), 3 (0x3)]]
+value	[1] <= "a\tb" << 100.75 >> 0.5	refused
+value	((0x1f)) << <&777777 >= half | $0012	ok	0 0 0	2	False	True	18 (0x12)
+value	word[(3.)]	refused
+value	arcsin(("a\tb"))	refused
+value	(>[])	refused
+value	arccos(0x1f) lsl <2147483648.5	refused
+value	>2	ok	0 0 0	1	False	True	0 (0x0)
+value	($001234 > 'a')	ok	0 0 0	1	False	True	1 (0x1)
+value	2147483647 % 1000000000.0	ok	0 0 0	-	None	None	147483647 (0x8ca6bff)
+value	!1.5 != [1, 2.5]	refused
+value	here	ok	0 0 0	2	True	None	4096 (0x1000)
+value	'a' mod 256	ok	0 0 0	1	False	True	97 (0x61)
+value	$ffffffff >= 33	ok	0 0 0	1	False	True	0 (0x0)
+value	address(65536) >>> is_string(65535)	ok	0 0 0	3	False	None	65536 (0x10000)
+value	%101	ok	1 0 0	1	False	True	5 (0x5)
+value	half eor 1000000000.0 mod !65535 << half ^ ("a")	refused
+value	'\x41' >= NOT ($001234)	ok	0 0 0	1	False	True	1 (0x1)
+value	!half << *	ok	0 0 0	-	None	True	-3 (0xfffffffffffffffd)
+value	[1000000000.0, 8 != &777777]	ok	0 0 0	-	None	None	[1000000000, 1 (0x1)]
+value	NOT 2147483648 = 7	ok	0 0 0	1	False	True	0 (0x0)
+value	%101	ok	1 0 0	1	False	True	5 (0x5)
+value	five	ok	0 0 0	1	False	True	5 (0x5)
+value	sin(2147483648.5)	ok	0 0 0	1	False	True	0.966420029634424082587429438718
+value	[[&777777, here], (%101)]	ok	1 0 0	-	None	None	[[262143 (0x3ffff), 4096 (0x1000)], 5 (0x5)]
+value	----half OR wide > 100.75	ok	0 1 0	1	False	True	2 (0x2)
+value	[1, 2.5][(1000000000.0)]	refused
+value	"" LSR 3. & 3	refused
+value	"abc"	ok	0 0 0	-	None	None	abc
+value	32 != '\x41'	ok	0 0 0	1	False	True	1 (0x1)
+value	(%0000000000000001) + 4096 & $ffffffff	ok	0 0 0	3	False	None	4097 (0x1001)
+value	arcsin(arccos(&777777 >= 7))	ok	0 0 0	1	False	True	0
+value	"\x41"['a'] | ^$12 XOR is_list("a") % 65536 LSR 4294967295	refused
+value	(hex(2147483647) | float(255))	refused
+value	<&777777 <> five eor 123456.789	ok	0 1 1	3	False	None	123457 (0x1e241)
+value	2 > [1]	refused
+value	256	ok	0 0 0	2	False	None	256 (0x100)
+value	(255 + *)	ok	0 0 0	2	True	None	4351 (0x10ff)
+value	$0012	ok	0 0 0	2	False	True	18 (0x12)
+value	"a\tb" | 1000000000.0 == $1234 lsl * != is_string(2) & &0017	refused
+value	8 ^ $001234	ok	0 0 0	3	False	True	0 (0x0)
+value	%0000000000000001 == 2147483647 - float(%101) = --["a", [2, 3]][$1234]	refused
+value	arccos(0.5 + 255)	refused
+value	(33 >= five != 3.)	ok	0 0 0	1	False	True	1 (0x1)
+value	65535 - len([]) ^ ["a", [2, 3]] & "a\tb"	refused
+value	arctan(1.5 AND $ffffffff)	ok	0 1 0	3	False	True	0.785398163397448278999490867136
+value	hex('Z')	ok	0 0 0	-	None	None	5a
+value	sin($ffffffff)	ok	0 0 0	3	False	True	-0.841470984807896504875657228695
+value	65536	ok	0 0 0	3	False	None	65536 (0x10000)
+value	"a"	ok	0 0 0	1	False	True	a
+value	<33 / $ffffffff % %101 | 4294967295	ok	1 0 0	-	None	True	-1 (0xffffffffffffffff)
+value	^$1234 >< here	ok	0 0 0	1	False	True	1 (0x1)
+value	>arcsin("a")	refused
+value	arccos([1]) XOR (0b1111) >< 'a'	refused
+value	[1][4096]	refused
+value	7 ASL $ffffffff + arccos(%0000000000000001)	ok	0 0 0	-	None	None	-2147483648 (0xffffffff80000000)
+value	"\x41" lsl &17	refused
+value	'Z' <> 255 % here << (3.)	ok	0 0 0	1	False	True	1 (0x1)
+value	&17 >= 2147483647 LSR &17 AND 'Z'	ok	0 0 0	1	False	True	0 (0x0)
+value	len(65536)	refused
+value	here ASL 8 % 2.0 < &0017	ok	0 0 0	1	False	True	0 (0x0)
+value	[1, 2.5] * 255	refused
+value	(2147483647)	ok	0 0 0	-	None	None	2147483647 (0x7fffffff)
+value	"a\tb" != &0017	refused
+value	2147483647 - 'a' < 1000000000.0 / 'a' >>> <(2.0)	ok	0 1 0	1	False	True	0 (0x0)
+value	3. % .25 | '\x41' mod 1.5	refused
+value	(100.75) * (2147483648.5)	ok	0 0 0	-	None	None	-216358977485.625
+value	'\x41' >= 1	ok	0 0 0	1	False	True	1 (0x1)
+value	arccos('\n')	refused
+value	2147483647	ok	0 0 0	-	None	None	2147483647 (0x7fffffff)
+value	NOT &0017	ok	0 0 0	2	False	True	-16 (0xfffffffffffffff0)
+value	arcsin(half) DIV [$001234, %101]	refused
+value	(list)	ok	0 0 0	-	None	None	[1 (0x1), x, 2.5]
+value	["a", [2, 3]]	ok	0 0 0	-	None	None	[a, [2 (0x2), 3 (0x3)]]
+value	&777777	ok	0 0 0	3	False	None	262143 (0x3ffff)
+value	wide > $0012 % ('a')	ok	0 0 0	1	False	True	0 (0x0)
+value	[4096, *] << ($12)	refused
+value	$ffffffff mod $ffffffff	ok	0 0 0	3	False	True	0 (0x0)
+value	4294967295	ok	0 0 0	-	None	True	-1 (0xffffffffffffffff)
+value	(65536 >= 32 * is_string($0012))	ok	0 0 0	1	False	True	1 (0x1)
+value	is_string(0.5)	ok	0 0 0	1	False	True	0 (0x0)
+value	&777777 * &777777 AND arctan(list)	refused
+value	32	ok	0 0 0	1	False	True	32 (0x20)
+value	7	ok	0 0 0	1	False	True	7 (0x7)
+value	-(2147483648) < 1000000000.0 <= $001234	ok	0 0 0	1	False	True	1 (0x1)
+value	^100.75 ^ &17 / -list	refused
+value	here mod '\x41' mod --"a"	refused
+value	'a' = wide XOR 2147483647	ok	0 0 0	-	None	None	2147483647 (0x7fffffff)
+value	--later	refused
+value	(%1010 ASL 8) / "a" ASR 4294967295 ^ '\n' * [1, 2.5]	refused
+data	!byte	0	00
+data	!byte	255	ff
+data	!byte	256	refused
+data	!byte	-128	80
+data	!byte	-129	refused
+data	!byte	65535	refused
+data	!byte	65536	refused
+data	!byte	-32768	refused
+data	!byte	-32769	refused
+data	!byte	$ffffff	refused
+data	!byte	$1000000	refused
+data	!byte	-$800000	refused
+data	!byte	-$800001	refused
+data	!byte	$12345678	refused
+data	!byte	-1	ff
+data	!byte	1.9	01
+data	!byte	-1.9	ff
+data	!byte	300.5	refused
+data	!byte	""	
+data	!byte	"a"	61
+data	!byte	"aZ@[^_`{"	refused
+data	!byte	'a'	61
+data	!byte	'Z'	5a
+data	!byte	'`'	60
+data	!byte	[1, 2, [3]]	010203
+data	!byte	[]	
+data	!byte	["a", 'b', 2.5]	616202
+data	!byte	["ab"]	refused
+data	!byte	"ab"[1]	62
+data	!byte	"aB" + "c"	refused
+data	!byte	"\0\xff\n"	refused
+data	!byte	word	refused
+data	!byte	list	017802
+data	!byte	here	refused
+data	!byte	"a", 5, [6]	610506
+data	!byte	256, 1	refused
+data	!16	0	0000
+data	!16	255	ff00
+data	!16	256	0001
+data	!16	-128	80ff
+data	!16	-129	7fff
+data	!16	65535	ffff
+data	!16	65536	refused
+data	!16	-32768	0080
+data	!16	-32769	refused
+data	!16	$ffffff	refused
+data	!16	$1000000	refused
+data	!16	-$800000	refused
+data	!16	-$800001	refused
+data	!16	$12345678	refused
+data	!16	-1	ffff
+data	!16	1.9	0100
+data	!16	-1.9	ffff
+data	!16	300.5	2c01
+data	!16	""	
+data	!16	"a"	6100
+data	!16	"aZ@[^_`{"	refused
+data	!16	'a'	6100
+data	!16	'Z'	5a00
+data	!16	'`'	6000
+data	!16	[1, 2, [3]]	010002000300
+data	!16	[]	
+data	!16	["a", 'b', 2.5]	610062000200
+data	!16	["ab"]	refused
+data	!16	"ab"[1]	6200
+data	!16	"aB" + "c"	refused
+data	!16	"\0\xff\n"	refused
+data	!16	word	refused
+data	!16	list	010078000200
+data	!16	here	0010
+data	!16	"a", 5, [6]	610005000600
+data	!16	256, 1	00010100
+data	!be16	0	0000
+data	!be16	255	00ff
+data	!be16	256	0100
+data	!be16	-128	ff80
+data	!be16	-129	ff7f
+data	!be16	65535	ffff
+data	!be16	65536	refused
+data	!be16	-32768	8000
+data	!be16	-32769	refused
+data	!be16	$ffffff	refused
+data	!be16	$1000000	refused
+data	!be16	-$800000	refused
+data	!be16	-$800001	refused
+data	!be16	$12345678	refused
+data	!be16	-1	ffff
+data	!be16	1.9	0001
+data	!be16	-1.9	ffff
+data	!be16	300.5	012c
+data	!be16	""	
+data	!be16	"a"	0061
+data	!be16	"aZ@[^_`{"	refused
+data	!be16	'a'	0061
+data	!be16	'Z'	005a
+data	!be16	'`'	0060
+data	!be16	[1, 2, [3]]	000100020003
+data	!be16	[]	
+data	!be16	["a", 'b', 2.5]	006100620002
+data	!be16	["ab"]	refused
+data	!be16	"ab"[1]	0062
+data	!be16	"aB" + "c"	refused
+data	!be16	"\0\xff\n"	refused
+data	!be16	word	refused
+data	!be16	list	000100780002
+data	!be16	here	1000
+data	!be16	"a", 5, [6]	006100050006
+data	!be16	256, 1	01000001
+data	!24	0	000000
+data	!24	255	ff0000
+data	!24	256	000100
+data	!24	-128	80ffff
+data	!24	-129	7fffff
+data	!24	65535	ffff00
+data	!24	65536	000001
+data	!24	-32768	0080ff
+data	!24	-32769	ff7fff
+data	!24	$ffffff	ffffff
+data	!24	$1000000	refused
+data	!24	-$800000	000080
+data	!24	-$800001	refused
+data	!24	$12345678	refused
+data	!24	-1	ffffff
+data	!24	1.9	010000
+data	!24	-1.9	ffffff
+data	!24	300.5	2c0100
+data	!24	""	
+data	!24	"a"	610000
+data	!24	"aZ@[^_`{"	refused
+data	!24	'a'	610000
+data	!24	'Z'	5a0000
+data	!24	'`'	600000
+data	!24	[1, 2, [3]]	010000020000030000
+data	!24	[]	
+data	!24	["a", 'b', 2.5]	610000620000020000
+data	!24	["ab"]	refused
+data	!24	"ab"[1]	620000
+data	!24	"aB" + "c"	refused
+data	!24	"\0\xff\n"	refused
+data	!24	word	refused
+data	!24	list	010000780000020000
+data	!24	here	001000
+data	!24	"a", 5, [6]	610000050000060000
+data	!24	256, 1	000100010000
+data	!be24	0	000000
+data	!be24	255	0000ff
+data	!be24	256	000100
+data	!be24	-128	ffff80
+data	!be24	-129	ffff7f
+data	!be24	65535	00ffff
+data	!be24	65536	010000
+data	!be24	-32768	ff8000
+data	!be24	-32769	ff7fff
+data	!be24	$ffffff	ffffff
+data	!be24	$1000000	refused
+data	!be24	-$800000	800000
+data	!be24	-$800001	refused
+data	!be24	$12345678	refused
+data	!be24	-1	ffffff
+data	!be24	1.9	000001
+data	!be24	-1.9	ffffff
+data	!be24	300.5	00012c
+data	!be24	""	
+data	!be24	"a"	000061
+data	!be24	"aZ@[^_`{"	refused
+data	!be24	'a'	000061
+data	!be24	'Z'	00005a
+data	!be24	'`'	000060
+data	!be24	[1, 2, [3]]	000001000002000003
+data	!be24	[]	
+data	!be24	["a", 'b', 2.5]	000061000062000002
+data	!be24	["ab"]	refused
+data	!be24	"ab"[1]	000062
+data	!be24	"aB" + "c"	refused
+data	!be24	"\0\xff\n"	refused
+data	!be24	word	refused
+data	!be24	list	000001000078000002
+data	!be24	here	001000
+data	!be24	"a", 5, [6]	000061000005000006
+data	!be24	256, 1	000100000001
+data	!32	0	00000000
+data	!32	255	ff000000
+data	!32	256	00010000
+data	!32	-128	80ffffff
+data	!32	-129	7fffffff
+data	!32	65535	ffff0000
+data	!32	65536	00000100
+data	!32	-32768	0080ffff
+data	!32	-32769	ff7fffff
+data	!32	$ffffff	ffffff00
+data	!32	$1000000	00000001
+data	!32	-$800000	000080ff
+data	!32	-$800001	ffff7fff
+data	!32	$12345678	78563412
+data	!32	-1	ffffffff
+data	!32	1.9	01000000
+data	!32	-1.9	ffffffff
+data	!32	300.5	2c010000
+data	!32	""	
+data	!32	"a"	61000000
+data	!32	"aZ@[^_`{"	refused
+data	!32	'a'	61000000
+data	!32	'Z'	5a000000
+data	!32	'`'	60000000
+data	!32	[1, 2, [3]]	010000000200000003000000
+data	!32	[]	
+data	!32	["a", 'b', 2.5]	610000006200000002000000
+data	!32	["ab"]	refused
+data	!32	"ab"[1]	62000000
+data	!32	"aB" + "c"	refused
+data	!32	"\0\xff\n"	refused
+data	!32	word	refused
+data	!32	list	010000007800000002000000
+data	!32	here	00100000
+data	!32	"a", 5, [6]	610000000500000006000000
+data	!32	256, 1	0001000001000000
+data	!be32	0	00000000
+data	!be32	255	000000ff
+data	!be32	256	00000100
+data	!be32	-128	ffffff80
+data	!be32	-129	ffffff7f
+data	!be32	65535	0000ffff
+data	!be32	65536	00010000
+data	!be32	-32768	ffff8000
+data	!be32	-32769	ffff7fff
+data	!be32	$ffffff	00ffffff
+data	!be32	$1000000	01000000
+data	!be32	-$800000	ff800000
+data	!be32	-$800001	ff7fffff
+data	!be32	$12345678	12345678
+data	!be32	-1	ffffffff
+data	!be32	1.9	00000001
+data	!be32	-1.9	ffffffff
+data	!be32	300.5	0000012c
+data	!be32	""	
+data	!be32	"a"	00000061
+data	!be32	"aZ@[^_`{"	refused
+data	!be32	'a'	00000061
+data	!be32	'Z'	0000005a
+data	!be32	'`'	00000060
+data	!be32	[1, 2, [3]]	000000010000000200000003
+data	!be32	[]	
+data	!be32	["a", 'b', 2.5]	000000610000006200000002
+data	!be32	["ab"]	refused
+data	!be32	"ab"[1]	00000062
+data	!be32	"aB" + "c"	refused
+data	!be32	"\0\xff\n"	refused
+data	!be32	word	refused
+data	!be32	list	000000010000007800000002
+data	!be32	here	00001000
+data	!be32	"a", 5, [6]	000000610000000500000006
+data	!be32	256, 1	0000010000000001
+data	!text	0	00
+data	!text	255	ff
+data	!text	256	refused
+data	!text	-128	80
+data	!text	-129	refused
+data	!text	65535	refused
+data	!text	65536	refused
+data	!text	-32768	refused
+data	!text	-32769	refused
+data	!text	$ffffff	refused
+data	!text	$1000000	refused
+data	!text	-$800000	refused
+data	!text	-$800001	refused
+data	!text	$12345678	refused
+data	!text	-1	ff
+data	!text	1.9	01
+data	!text	-1.9	ff
+data	!text	300.5	refused
+data	!text	""	
+data	!text	"a"	61
+data	!text	"aZ@[^_`{"	615a405b5e5f607b
+data	!text	'a'	61
+data	!text	'Z'	5a
+data	!text	'`'	60
+data	!text	[1, 2, [3]]	010203
+data	!text	[]	
+data	!text	["a", 'b', 2.5]	616202
+data	!text	["ab"]	6162
+data	!text	"ab"[1]	62
+data	!text	"aB" + "c"	614263
+data	!text	"\0\xff\n"	00ff0a
+data	!text	word	616263
+data	!text	list	017802
+data	!text	here	refused
+data	!text	"a", 5, [6]	610506
+data	!text	256, 1	refused
+data	!raw	0	00
+data	!raw	255	ff
+data	!raw	256	refused
+data	!raw	-128	80
+data	!raw	-129	refused
+data	!raw	65535	refused
+data	!raw	65536	refused
+data	!raw	-32768	refused
+data	!raw	-32769	refused
+data	!raw	$ffffff	refused
+data	!raw	$1000000	refused
+data	!raw	-$800000	refused
+data	!raw	-$800001	refused
+data	!raw	$12345678	refused
+data	!raw	-1	ff
+data	!raw	1.9	01
+data	!raw	-1.9	ff
+data	!raw	300.5	refused
+data	!raw	""	
+data	!raw	"a"	61
+data	!raw	"aZ@[^_`{"	615a405b5e5f607b
+data	!raw	'a'	61
+data	!raw	'Z'	5a
+data	!raw	'`'	60
+data	!raw	[1, 2, [3]]	010203
+data	!raw	[]	
+data	!raw	["a", 'b', 2.5]	616202
+data	!raw	["ab"]	6162
+data	!raw	"ab"[1]	62
+data	!raw	"aB" + "c"	614263
+data	!raw	"\0\xff\n"	00ff0a
+data	!raw	word	616263
+data	!raw	list	017802
+data	!raw	here	refused
+data	!raw	"a", 5, [6]	610506
+data	!raw	256, 1	refused
+data	!pet	0	00
+data	!pet	255	ff
+data	!pet	256	refused
+data	!pet	-128	80
+data	!pet	-129	refused
+data	!pet	65535	refused
+data	!pet	65536	refused
+data	!pet	-32768	refused
+data	!pet	-32769	refused
+data	!pet	$ffffff	refused
+data	!pet	$1000000	refused
+data	!pet	-$800000	refused
+data	!pet	-$800001	refused
+data	!pet	$12345678	refused
+data	!pet	-1	ff
+data	!pet	1.9	01
+data	!pet	-1.9	ff
+data	!pet	300.5	refused
+data	!pet	""	
+data	!pet	"a"	41
+data	!pet	"aZ@[^_`{"	41da405b5e5f607b
+data	!pet	'a'	41
+data	!pet	'Z'	da
+data	!pet	'`'	60
+data	!pet	[1, 2, [3]]	010203
+data	!pet	[]	
+data	!pet	["a", 'b', 2.5]	414202
+data	!pet	["ab"]	4142
+data	!pet	"ab"[1]	42
+data	!pet	"aB" + "c"	41c243
+data	!pet	"\0\xff\n"	00ff0a
+data	!pet	word	414243
+data	!pet	list	015802
+data	!pet	here	refused
+data	!pet	"a", 5, [6]	410506
+data	!pet	256, 1	refused
+data	!scr	0	00
+data	!scr	255	ff
+data	!scr	256	refused
+data	!scr	-128	80
+data	!scr	-129	refused
+data	!scr	65535	refused
+data	!scr	65536	refused
+data	!scr	-32768	refused
+data	!scr	-32769	refused
+data	!scr	$ffffff	refused
+data	!scr	$1000000	refused
+data	!scr	-$800000	refused
+data	!scr	-$800001	refused
+data	!scr	$12345678	refused
+data	!scr	-1	ff
+data	!scr	1.9	01
+data	!scr	-1.9	ff
+data	!scr	300.5	refused
+data	!scr	""	
+data	!scr	"a"	01
+data	!scr	"aZ@[^_`{"	015a001b1e1f407b
+data	!scr	'a'	01
+data	!scr	'Z'	5a
+data	!scr	'`'	40
+data	!scr	[1, 2, [3]]	010203
+data	!scr	[]	
+data	!scr	["a", 'b', 2.5]	010202
+data	!scr	["ab"]	0102
+data	!scr	"ab"[1]	02
+data	!scr	"aB" + "c"	014203
+data	!scr	"\0\xff\n"	00ff0a
+data	!scr	word	010203
+data	!scr	list	011802
+data	!scr	here	refused
+data	!scr	"a", 5, [6]	010506
+data	!scr	256, 1	refused
+data	!scrxor $80,	0	00
+data	!scrxor $80,	255	ff
+data	!scrxor $80,	256	refused
+data	!scrxor $80,	-128	80
+data	!scrxor $80,	-129	refused
+data	!scrxor $80,	65535	refused
+data	!scrxor $80,	65536	refused
+data	!scrxor $80,	-32768	refused
+data	!scrxor $80,	-32769	refused
+data	!scrxor $80,	$ffffff	refused
+data	!scrxor $80,	$1000000	refused
+data	!scrxor $80,	-$800000	refused
+data	!scrxor $80,	-$800001	refused
+data	!scrxor $80,	$12345678	refused
+data	!scrxor $80,	-1	ff
+data	!scrxor $80,	1.9	01
+data	!scrxor $80,	-1.9	ff
+data	!scrxor $80,	300.5	refused
+data	!scrxor $80,	""	
+data	!scrxor $80,	"a"	81
+data	!scrxor $80,	"aZ@[^_`{"	81da809b9e9fc0fb
+data	!scrxor $80,	'a'	01
+data	!scrxor $80,	'Z'	5a
+data	!scrxor $80,	'`'	40
+data	!scrxor $80,	[1, 2, [3]]	010203
+data	!scrxor $80,	[]	
+data	!scrxor $80,	["a", 'b', 2.5]	810202
+data	!scrxor $80,	["ab"]	8182
+data	!scrxor $80,	"ab"[1]	02
+data	!scrxor $80,	"aB" + "c"	81c283
+data	!scrxor $80,	"\0\xff\n"	807f8a
+data	!scrxor $80,	word	818283
+data	!scrxor $80,	list	019802
+data	!scrxor $80,	here	refused
+data	!scrxor $80,	"a", 5, [6]	810506
+data	!scrxor $80,	256, 1	refused
+data	!convtab pet : !byte	0	00
+data	!convtab pet : !byte	255	ff
+data	!convtab pet : !byte	256	refused
+data	!convtab pet : !byte	-128	80
+data	!convtab pet : !byte	-129	refused
+data	!convtab pet : !byte	65535	refused
+data	!convtab pet : !byte	65536	refused
+data	!convtab pet : !byte	-32768	refused
+data	!convtab pet : !byte	-32769	refused
+data	!convtab pet : !byte	$ffffff	refused
+data	!convtab pet : !byte	$1000000	refused
+data	!convtab pet : !byte	-$800000	refused
+data	!convtab pet : !byte	-$800001	refused
+data	!convtab pet : !byte	$12345678	refused
+data	!convtab pet : !byte	-1	ff
+data	!convtab pet : !byte	1.9	01
+data	!convtab pet : !byte	-1.9	ff
+data	!convtab pet : !byte	300.5	refused
+data	!convtab pet : !byte	""	
+data	!convtab pet : !byte	"a"	41
+data	!convtab pet : !byte	"aZ@[^_`{"	refused
+data	!convtab pet : !byte	'a'	41
+data	!convtab pet : !byte	'Z'	da
+data	!convtab pet : !byte	'`'	60
+data	!convtab pet : !byte	[1, 2, [3]]	010203
+data	!convtab pet : !byte	[]	
+data	!convtab pet : !byte	["a", 'b', 2.5]	414202
+data	!convtab pet : !byte	["ab"]	refused
+data	!convtab pet : !byte	"ab"[1]	42
+data	!convtab pet : !byte	"aB" + "c"	refused
+data	!convtab pet : !byte	"\0\xff\n"	refused
+data	!convtab pet : !byte	word	refused
+data	!convtab pet : !byte	list	015802
+data	!convtab pet : !byte	here	refused
+data	!convtab pet : !byte	"a", 5, [6]	410506
+data	!convtab pet : !byte	256, 1	refused
+data	!convtab scr : !text	0	00
+data	!convtab scr : !text	255	ff
+data	!convtab scr : !text	256	refused
+data	!convtab scr : !text	-128	80
+data	!convtab scr : !text	-129	refused
+data	!convtab scr : !text	65535	refused
+data	!convtab scr : !text	65536	refused
+data	!convtab scr : !text	-32768	refused
+data	!convtab scr : !text	-32769	refused
+data	!convtab scr : !text	$ffffff	refused
+data	!convtab scr : !text	$1000000	refused
+data	!convtab scr : !text	-$800000	refused
+data	!convtab scr : !text	-$800001	refused
+data	!convtab scr : !text	$12345678	refused
+data	!convtab scr : !text	-1	ff
+data	!convtab scr : !text	1.9	01
+data	!convtab scr : !text	-1.9	ff
+data	!convtab scr : !text	300.5	refused
+data	!convtab scr : !text	""	
+data	!convtab scr : !text	"a"	01
+data	!convtab scr : !text	"aZ@[^_`{"	015a001b1e1f407b
+data	!convtab scr : !text	'a'	01
+data	!convtab scr : !text	'Z'	5a
+data	!convtab scr : !text	'`'	40
+data	!convtab scr : !text	[1, 2, [3]]	010203
+data	!convtab scr : !text	[]	
+data	!convtab scr : !text	["a", 'b', 2.5]	010202
+data	!convtab scr : !text	["ab"]	0102
+data	!convtab scr : !text	"ab"[1]	02
+data	!convtab scr : !text	"aB" + "c"	014203
+data	!convtab scr : !text	"\0\xff\n"	00ff0a
+data	!convtab scr : !text	word	010203
+data	!convtab scr : !text	list	011802
+data	!convtab scr : !text	here	refused
+data	!convtab scr : !text	"a", 5, [6]	010506
+data	!convtab scr : !text	256, 1	refused
+data	!convtab scr : !raw	0	00
+data	!convtab scr : !raw	255	ff
+data	!convtab scr : !raw	256	refused
+data	!convtab scr : !raw	-128	80
+data	!convtab scr : !raw	-129	refused
+data	!convtab scr : !raw	65535	refused
+data	!convtab scr : !raw	65536	refused
+data	!convtab scr : !raw	-32768	refused
+data	!convtab scr : !raw	-32769	refused
+data	!convtab scr : !raw	$ffffff	refused
+data	!convtab scr : !raw	$1000000	refused
+data	!convtab scr : !raw	-$800000	refused
+data	!convtab scr : !raw	-$800001	refused
+data	!convtab scr : !raw	$12345678	refused
+data	!convtab scr : !raw	-1	ff
+data	!convtab scr : !raw	1.9	01
+data	!convtab scr : !raw	-1.9	ff
+data	!convtab scr : !raw	300.5	refused
+data	!convtab scr : !raw	""	
+data	!convtab scr : !raw	"a"	61
+data	!convtab scr : !raw	"aZ@[^_`{"	615a405b5e5f607b
+data	!convtab scr : !raw	'a'	61
+data	!convtab scr : !raw	'Z'	5a
+data	!convtab scr : !raw	'`'	60
+data	!convtab scr : !raw	[1, 2, [3]]	010203
+data	!convtab scr : !raw	[]	
+data	!convtab scr : !raw	["a", 'b', 2.5]	616202
+data	!convtab scr : !raw	["ab"]	6162
+data	!convtab scr : !raw	"ab"[1]	62
+data	!convtab scr : !raw	"aB" + "c"	614263
+data	!convtab scr : !raw	"\0\xff\n"	00ff0a
+data	!convtab scr : !raw	word	616263
+data	!convtab scr : !raw	list	017802
+data	!convtab scr : !raw	here	refused
+data	!convtab scr : !raw	"a", 5, [6]	610506
+data	!convtab scr : !raw	256, 1	refused
+data	!convtab pet : !16	0	0000
+data	!convtab pet : !16	255	ff00
+data	!convtab pet : !16	256	0001
+data	!convtab pet : !16	-128	80ff
+data	!convtab pet : !16	-129	7fff
+data	!convtab pet : !16	65535	ffff
+data	!convtab pet : !16	65536	refused
+data	!convtab pet : !16	-32768	0080
+data	!convtab pet : !16	-32769	refused
+data	!convtab pet : !16	$ffffff	refused
+data	!convtab pet : !16	$1000000	refused
+data	!convtab pet : !16	-$800000	refused
+data	!convtab pet : !16	-$800001	refused
+data	!convtab pet : !16	$12345678	refused
+data	!convtab pet : !16	-1	ffff
+data	!convtab pet : !16	1.9	0100
+data	!convtab pet : !16	-1.9	ffff
+data	!convtab pet : !16	300.5	2c01
+data	!convtab pet : !16	""	
+data	!convtab pet : !16	"a"	4100
+data	!convtab pet : !16	"aZ@[^_`{"	refused
+data	!convtab pet : !16	'a'	4100
+data	!convtab pet : !16	'Z'	da00
+data	!convtab pet : !16	'`'	6000
+data	!convtab pet : !16	[1, 2, [3]]	010002000300
+data	!convtab pet : !16	[]	
+data	!convtab pet : !16	["a", 'b', 2.5]	410042000200
+data	!convtab pet : !16	["ab"]	refused
+data	!convtab pet : !16	"ab"[1]	4200
+data	!convtab pet : !16	"aB" + "c"	refused
+data	!convtab pet : !16	"\0\xff\n"	refused
+data	!convtab pet : !16	word	refused
+data	!convtab pet : !16	list	010058000200
+data	!convtab pet : !16	here	0010
+data	!convtab pet : !16	"a", 5, [6]	410005000600
+data	!convtab pet : !16	256, 1	00010100

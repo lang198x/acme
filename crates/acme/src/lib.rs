@@ -2,7 +2,7 @@
 //!
 //! [`parse`] reads a program into a syntax tree, with what is wrong in it. [`ast`] has a
 //! typed view of each part. The tree holds one file, exactly as written: no macro, loop or
-//! `!source` is followed, and no value is worked out.
+//! `!source` is followed. [`evaluate`] works out the [`Value`] of an expression in the tree.
 //!
 //! ```
 //! use lang198x_acme::{Profile, parse};
@@ -17,15 +17,19 @@
 //! ```
 
 pub mod ast;
+mod evaluate;
 mod instructions;
 pub mod kinds;
 mod parser;
 mod profile;
 mod pseudo_ops;
+pub mod value;
 
+pub use evaluate::{Context, Evaluation, NoPseudopc, Warning, evaluate};
 pub use instructions::Mode;
 /// The shared syntax layer that this crate builds on, for its tree and diagnostics.
 pub use lang198x_syntax as syntax;
 pub use parser::{ParseError, parse};
 pub use profile::{Cpu, Profile};
 pub use pseudo_ops::{functions, pseudo_ops};
+pub use value::Value;
