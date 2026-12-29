@@ -10,7 +10,11 @@ All notable changes to `lang198x-acme` are recorded here. The format is based on
 
 ### Added
 
-- run whole ACME programs
+- **Runs whole ACME programs.** `run::Runner` follows conditions, loops, macros, `!source` and
+  `?`, and reads the program again until every symbol has a value, as ACME does. The result has
+  the bytes and what wrote each of them, the symbols, and ACME's errors and warnings. The caller
+  supplies the opcodes and the files through `run::Host`
+  ([#5](https://github.com/lang198x/acme/pull/5)).
 
 ## [0.1.1](https://github.com/lang198x/acme/compare/lang198x-acme-v0.1.0...lang198x-acme-v0.1.1) - 2026-12-29
 
